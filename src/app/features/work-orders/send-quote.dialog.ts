@@ -1,49 +1,42 @@
 import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 
 export interface SendQuoteDialogData {
   customerName: string;
-  /** E-mail do cadastro do cliente, quando existe. */
+  customerPhone: string | null;
   customerEmail: string | null;
-  /** Muda o texto: enviar pela primeira vez ou reenviar. */
   resend: boolean;
 }
 
-/**
- * Confirma para onde a proposta será enviada.
- *
- * O endereço digitado aqui vale só para este envio e não altera o cadastro do
- * cliente — a proposta pode precisar ir para o e-mail do escritório, do filho,
- * de quem de fato decide. Quem o envio atingiu fica registrado junto ao link.
- */
+export type SendQuoteDialogResult =
+  | { mode: 'whatsapp'; phone: string | null }
+  | { mode: 'none' };
+
 @Component({
   selector: 'cp-send-quote-dialog',
   standalone: true,
   imports: [ReactiveFormsModule, MatDialogModule, MatIconModule],
   template: `
-    <h2 mat-dialog-title>{{ data.resend ? 'Reenviar orçamento' : 'Enviar orçamento ao cliente' }}</h2>
+    <h2 mat-dialog-title>{{ data.resend ? 'Reenviar orçamento no WhatsApp' : 'Enviar orçamento no WhatsApp' }}</h2>
 
     <mat-dialog-content>
       <p class="intro">
-        {{ data.resend ? 'O link anterior deixa de valer.' : 'O cliente recebe os valores por e-mail' }}
-        {{ data.resend ? 'O cliente recebe um link novo para aprovar ou recusar.' : 'e responde pelo próprio link, sem precisar de conta.' }}
+        {{ data.resend ? 'O link anterior deixa de valer.' : 'O WhatsApp abre com a mensagem pronta e o link' }}
+        {{ data.resend ? 'Um novo link será gerado para o cliente aprovar ou recusar.' : 'para o cliente aprovar ou recusar com 1 clique, sem precisar de conta.' }}
       </p>
 
       <form [formGroup]="form" novalidate>
         <div class="cp-field">
-          <label class="cp-label" for="quote-email">E-mail de {{ data.customerName }}</label>
-          <input id="quote-email" type="email" class="cp-input" formControlName="email"
-                 placeholder="cliente@email.com"
-                 [class.error]="form.controls.email.touched && form.controls.email.invalid" />
-          @if (form.controls.email.touched && form.controls.email.invalid) {
-            <span class="cp-error-msg">Informe um e-mail válido.</span>
-          } @else if (data.customerEmail) {
+          <label class="cp-label" for="quote-phone">WhatsApp de {{ data.customerName }}</label>
+          <input id="quote-phone" type="tel" class="cp-input" formControlName="phone"
+                 placeholder="(11) 99999-9999" />
+          @if (data.customerPhone) {
             <span class="field-hint">Veio do cadastro. Pode trocar só para este envio.</span>
           } @else {
             <span class="field-hint">
-              Este cliente não tem e-mail cadastrado. O endereço digitado aqui vale só para este envio.
+              Se deixar em branco, o WhatsApp abrirá para você escolher o contato na hora.
             </span>
           }
         </div>
@@ -51,18 +44,18 @@ export interface SendQuoteDialogData {
 
       <p class="sem-email">
         <mat-icon aria-hidden="true">info</mat-icon>
-        Sem e-mail, o orçamento fica aguardando resposta e a decisão é registrada pelo gerente ou proprietário.
+        Se o cliente estiver no balcão, você também pode registrar sem enviar mensagem.
       </p>
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">
       <button type="button" class="cp-btn cp-btn-ghost" (click)="close()">Cancelar</button>
       @if (!data.resend) {
-        <button type="button" class="cp-btn cp-btn-ghost" (click)="semEmail()">Enviar sem e-mail</button>
+        <button type="button" class="cp-btn cp-btn-ghost" (click)="semEnvio()">Aguardar balcão</button>
       }
-      <button type="button" class="cp-btn cp-btn-primary" [disabled]="form.invalid || !form.controls.email.value"
-              (click)="confirm()">
-        {{ data.resend ? 'Reenviar' : 'Enviar' }}
+      <button type="button" class="cp-btn cp-btn-primary" (click)="confirmWhatsapp()">
+        <mat-icon aria-hidden="true">chat</mat-icon>
+        {{ data.resend ? 'Reenviar no WhatsApp' : 'Enviar no WhatsApp' }}
       </button>
     </mat-dialog-actions>
   `,
@@ -98,27 +91,23 @@ export interface SendQuoteDialogData {
 })
 export class SendQuoteDialog {
   protected readonly data = inject<SendQuoteDialogData>(MAT_DIALOG_DATA);
-  private readonly dialogRef = inject(MatDialogRef<SendQuoteDialog>);
+  private readonly dialogRef = inject(MatDialogRef<SendQuoteDialog, SendQuoteDialogResult>);
   private readonly fb = inject(FormBuilder);
 
   protected readonly form = this.fb.nonNullable.group({
-    email: [this.data.customerEmail ?? '', [Validators.email]],
+    phone: [this.data.customerPhone ?? ''],
   });
 
   protected close(): void {
     this.dialogRef.close(undefined);
   }
 
-  /** Segue sem enviar nada: a gerência registra a decisão depois. */
-  protected semEmail(): void {
-    this.dialogRef.close({ email: null });
+  protected semEnvio(): void {
+    this.dialogRef.close({ mode: 'none' });
   }
 
-  protected confirm(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    this.dialogRef.close({ email: this.form.getRawValue().email.trim() });
+  protected confirmWhatsapp(): void {
+    const raw = this.form.getRawValue().phone.trim();
+    this.dialogRef.close({ mode: 'whatsapp', phone: raw || null });
   }
 }

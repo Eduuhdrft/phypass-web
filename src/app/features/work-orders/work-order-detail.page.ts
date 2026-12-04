@@ -26,11 +26,16 @@ import {
 import { AuthService } from '../../core/auth/auth.service';
 import { RealtimeService } from '../../core/realtime/realtime.service';
 import { SnackbarService } from '../../core/services/snackbar.service';
+import {
+  buildQuoteWhatsappMessage,
+  buildReceiptWhatsappMessage,
+  openWhatsappMessage,
+} from '../../core/utils/whatsapp.util';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
-import { SendQuoteDialog } from './send-quote.dialog';
+import { SendQuoteDialog, SendQuoteDialogResult } from './send-quote.dialog';
 import { WorkOrderItemDialog } from './work-order-item.dialog';
 
 /**
@@ -86,8 +91,9 @@ export class WorkOrderDetailPage {
   protected readonly errorMessage = signal('');
   protected readonly editingDetails = signal(false);
 
-  /** E-mail do cadastro do cliente, para sugerir no envio do orçamento. */
+  /** E-mail e telefone do cadastro do cliente, para sugerir no envio do orçamento. */
   protected readonly customerEmail = signal<string | null>(null);
+  protected readonly customerPhone = signal<string | null>(null);
 
   /**
    * Decidir sobre valor é de quem responde pelo dinheiro.
@@ -238,8 +244,14 @@ export class WorkOrderDetailPage {
    */
   private carregarEmailDoCliente(customerId: string): void {
     this.customerApi.getById(customerId).subscribe({
-      next: (customer) => this.customerEmail.set(customer.email),
-      error: () => this.customerEmail.set(null),
+      next: (customer) => {
+        this.customerEmail.set(customer.email);
+        this.customerPhone.set(customer.phone);
+      },
+      error: () => {
+        this.customerEmail.set(null);
+        this.customerPhone.set(null);
+      },
     });
   }
 
@@ -395,32 +407,51 @@ export class WorkOrderDetailPage {
         width: '520px',
         data: {
           customerName: order.customerName,
+          customerPhone: this.customerPhone(),
           customerEmail: this.customerEmail(),
           resend: reenvio,
         },
       })
       .afterClosed()
-      .subscribe((resultado: { email: string | null } | undefined) => {
-        // `undefined` é cancelar; `{ email: null }` é seguir sem enviar nada.
+      .subscribe((resultado: SendQuoteDialogResult | undefined) => {
         if (resultado === undefined) {
           return;
         }
 
-        if (reenvio) {
+        if (resultado.mode === 'none') {
           this.run(
-            this.api.resendQuote(this.id(), resultado.email),
-            resultado.email ? `Orçamento reenviado para ${resultado.email}.` : 'Orçamento reenviado.',
+            this.api.submitQuote(this.id(), null),
+            'Orçamento aguardando aprovação no balcão.',
           );
           return;
         }
 
-        this.run(
-          this.api.submitQuote(this.id(), resultado.email),
-          resultado.email
-            ? `Orçamento enviado para ${resultado.email}.`
-            : 'Orçamento aguardando aprovação. Nenhum e-mail foi enviado.',
-        );
+        this.working.set(true);
+        this.api.whatsappQuoteLink(this.id(), resultado.phone).subscribe({
+          next: (res) => {
+            this.apply(res.order);
+            this.working.set(false);
+            this.loadHistory();
+            const approvalUrl = `${window.location.origin}/orcamento/${res.token}`;
+            const msg = buildQuoteWhatsappMessage(res.order, approvalUrl, res.validityHours);
+            openWhatsappMessage(resultado.phone, msg);
+            this.snackbar.success('Link gerado e WhatsApp aberto!');
+          },
+          error: (err) => {
+            this.working.set(false);
+            this.snackbar.error(apiErrorMessage(err));
+          },
+        });
       });
+  }
+
+  protected sendReceiptWhatsapp(): void {
+    const order = this.order();
+    if (!order) {
+      return;
+    }
+    const msg = buildReceiptWhatsappMessage(order);
+    openWhatsappMessage(this.customerPhone(), msg);
   }
 
   protected approveQuote(): void {

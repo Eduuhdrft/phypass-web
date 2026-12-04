@@ -133,13 +133,16 @@
       <strong class="cartao-valor" [class.negativo]="resumo.netRevenue < 0">
         {{ resumo.netRevenue | currency: 'BRL' }}
       </strong>
+      @if (netMarginPercent(); as margem) {
+        <span class="cartao-dica">Margem líquida: <strong>{{ margem | number: '1.0-1' }}%</strong></span>
+      } @else {
+        <span class="cartao-dica">Bruto menos despesas.</span>
+      }
       @if (netChange(); as variacao) {
         <span class="variacao" [class.sobe]="variacao >= 0" [class.desce]="variacao < 0">
           <mat-icon aria-hidden="true">{{ variacao >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
           {{ variacao >= 0 ? '+' : '' }}{{ variacao | number: '1.0-1' }}% ante {{ monthly()!.previousLabel }}
         </span>
-      } @else {
-        <span class="cartao-dica">Bruto menos despesas.</span>
       }
     </article>
 
@@ -150,11 +153,24 @@
       </div>
       <strong class="cartao-valor">{{ resumo.orderCount }}</strong>
       <span class="cartao-dica">
-        @if (resumo.orderCount > 0) {
-          Ticket médio de {{ resumo.grossRevenue / resumo.orderCount | currency: 'BRL' }}.
+        @if (avgTicket(); as ticket) {
+          Ticket médio de <strong>{{ ticket | currency: 'BRL' }}</strong>.
         } @else {
           Nenhuma ordem entregue no período.
         }
+      </span>
+    </article>
+
+    <article class="cartao">
+      <div class="cartao-topo">
+        <span class="cartao-rotulo">Ticket médio por OS</span>
+        <mat-icon class="cartao-icone bruto" aria-hidden="true">insights</mat-icon>
+      </div>
+      <strong class="cartao-valor">
+        {{ avgTicket() !== null ? (avgTicket() | currency: 'BRL') : '—' }}
+      </strong>
+      <span class="cartao-dica">
+        Valor médio faturado por ordem entregue.
       </span>
     </article>
   </div>

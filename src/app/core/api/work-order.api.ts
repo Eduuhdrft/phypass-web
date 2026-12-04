@@ -82,6 +82,17 @@ export class WorkOrderApi {
     return this.http.post<WorkOrderResponse>(`${this.url}/${id}/quote/resend`, { email });
   }
 
+  /** Gera token unico de aprovacao para envio direto pelo WhatsApp. */
+  whatsappQuoteLink(
+    id: string,
+    phone: string | null,
+  ): Observable<{ token: string; validityHours: number; order: WorkOrderResponse }> {
+    return this.http.post<{ token: string; validityHours: number; order: WorkOrderResponse }>(
+      `${this.url}/${id}/quote/whatsapp`,
+      { phone },
+    );
+  }
+
   approveQuote(id: string): Observable<WorkOrderResponse> {
     return this.http.post<WorkOrderResponse>(`${this.url}/${id}/quote/approve`, {});
   }

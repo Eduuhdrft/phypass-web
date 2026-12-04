@@ -141,6 +141,18 @@ export class FinancePage {
   protected readonly expenseChange = computed(() => this.variacao('expenses'));
   protected readonly netChange = computed(() => this.variacao('netRevenue'));
 
+  protected readonly netMarginPercent = computed(() => {
+    const s = this.summary();
+    if (!s || s.grossRevenue <= 0) return null;
+    return (s.netRevenue / s.grossRevenue) * 100;
+  });
+
+  protected readonly avgTicket = computed(() => {
+    const s = this.summary();
+    if (!s || s.orderCount <= 0) return null;
+    return s.grossRevenue / s.orderCount;
+  });
+
   private variacao(campo: 'grossRevenue' | 'expenses' | 'netRevenue'): number | null {
     const atual = this.monthly();
     if (this.mode() !== 'MONTH' || !atual) {

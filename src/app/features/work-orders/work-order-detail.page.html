@@ -21,6 +21,10 @@
       </a>
     }
     @if (canPrint()) {
+      <button type="button" class="cp-btn cp-btn-secondary" (click)="sendReceiptWhatsapp()">
+        <mat-icon aria-hidden="true">chat</mat-icon>
+        Comprovante WhatsApp
+      </button>
       <!-- Aparece só com o serviço pronto: antes disso a folha ainda mudaria,
            e imprimir versão que vai mudar é o começo de duas verdades. -->
       <a [routerLink]="['/ordens', os.id, 'imprimir']" class="cp-btn cp-btn-secondary">
