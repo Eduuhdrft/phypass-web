@@ -2,7 +2,7 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { PartApi, PartQuery } from '../../core/api/part.api';
 import { PartTypeApi } from '../../core/api/part-type.api';
@@ -48,6 +48,7 @@ export class PartListPage {
   private readonly snackbar = inject(SnackbarService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   /**
    * Só a gerência cadastra e edita peças.
@@ -90,6 +91,9 @@ export class PartListPage {
   protected readonly brands = signal<PartManufacturerResponse[]>([]);
 
   constructor() {
+    if (this.route.snapshot.queryParamMap.get('lowStock') === 'true') {
+      this.query.update((current) => ({ ...current, lowStock: true }));
+    }
     this.load();
     this.loadTypes();
     this.loadBrands();

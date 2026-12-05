@@ -64,7 +64,8 @@
     }
   </select>
 
-  <select class="cp-select filter-select" (change)="onStockFilter($event)" aria-label="Filtrar por estoque">
+  <select class="cp-select filter-select" [value]="query().lowStock ? 'low' : ''"
+          (change)="onStockFilter($event)" aria-label="Filtrar por estoque">
     <option value="">Todo o estoque</option>
     <option value="low">Só o que precisa repor</option>
   </select>

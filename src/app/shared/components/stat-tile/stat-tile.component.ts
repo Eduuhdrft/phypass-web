@@ -16,7 +16,7 @@ import { RouterLink } from '@angular/router';
   imports: [MatIconModule, RouterLink, NgTemplateOutlet],
   template: `
     @if (link()) {
-      <a class="tile" [routerLink]="link()">
+      <a class="tile" [routerLink]="link()" [queryParams]="queryParams()">
         <ng-container [ngTemplateOutlet]="body" />
       </a>
     } @else {
@@ -103,6 +103,7 @@ export class StatTileComponent {
   readonly icon = input('insights');
   readonly hint = input<string>('');
   readonly link = input<string | null>(null);
+  readonly queryParams = input<Record<string, string | boolean | number> | null>(null);
   /** Destaca em vermelho quando o número pede ação, como estoque abaixo do mínimo. */
   readonly alert = input(false);
 }

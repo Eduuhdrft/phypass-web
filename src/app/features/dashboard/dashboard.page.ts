@@ -68,7 +68,12 @@ export class DashboardPage {
     () =>
       this.data()
         ?.ordersByStatus.filter((entry) => !isFinalStatus(entry.status))
-        .map((entry) => ({ label: entry.label, value: entry.count })) ?? [],
+        .map((entry) => ({
+          label: entry.label,
+          value: entry.count,
+          link: '/ordens',
+          queryParams: { status: entry.status },
+        })) ?? [],
   );
 
   /** Totais acumulados de ordens já encerradas, exibidos como texto. */

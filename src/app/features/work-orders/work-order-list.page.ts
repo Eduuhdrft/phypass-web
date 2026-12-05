@@ -1,7 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { EmployeeApi } from '../../core/api/employee.api';
 import { WorkOrderApi } from '../../core/api/work-order.api';
@@ -45,6 +45,7 @@ export class WorkOrderListPage {
   private readonly api = inject(WorkOrderApi);
   private readonly employeeApi = inject(EmployeeApi);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   /** Na ordem do fluxo da oficina, não em ordem alfabética. */
   protected readonly statuses = WORK_ORDER_STATUS_FLOW.map((value) => ({
@@ -68,6 +69,10 @@ export class WorkOrderListPage {
   protected readonly quoteTone = QUOTE_STATUS_TONES;
 
   constructor() {
+    const initialStatus = this.route.snapshot.queryParamMap.get('status') as WorkOrderStatus | null;
+    if (initialStatus && initialStatus in WORK_ORDER_STATUS_LABELS) {
+      this.query.update((current) => ({ ...current, status: initialStatus }));
+    }
     this.load();
     this.employeeApi.mechanics().subscribe({
       next: (list) => this.mechanics.set(list),

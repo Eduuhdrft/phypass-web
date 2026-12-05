@@ -25,30 +25,39 @@
       [value]="dashboard.totals.openWorkOrders"
       icon="build"
       hint="Ainda na oficina"
+      link="/ordens"
     />
-    <cp-stat-tile label="Clientes" [value]="dashboard.totals.customers" icon="people" />
-    <cp-stat-tile label="Veículos" [value]="dashboard.totals.vehicles" icon="directions_car" />
-    <cp-stat-tile label="Equipe" [value]="dashboard.totals.employees" icon="badge" />
+    <cp-stat-tile label="Clientes" [value]="dashboard.totals.customers" icon="people" link="/clientes" />
+    <cp-stat-tile label="Veículos" [value]="dashboard.totals.vehicles" icon="directions_car" link="/veiculos" />
+    <cp-stat-tile label="Equipe" [value]="dashboard.totals.employees" icon="badge" link="/equipe" />
     <cp-stat-tile
       label="Peças em falta"
       [value]="dashboard.totals.lowStockParts"
       icon="inventory_2"
       hint="No mínimo ou abaixo"
       [alert]="dashboard.totals.lowStockParts > 0"
+      link="/pecas"
+      [queryParams]="{ lowStock: true }"
     />
   </div>
 
   <div class="cp-grid cp-grid-2" style="margin-top: 16px">
     <section class="cp-card panel">
       <h2 class="section-title">Ordens na oficina</h2>
-      <p class="section-hint">O que está em andamento agora, na sequência do fluxo.</p>
+      <p class="section-hint">O que está em andamento agora — clique em uma etapa para ver as ordens.</p>
 
       @if (hasAnyOrder()) {
         <cp-bar-list [items]="statusBars()" caption="Ordens de serviço em aberto por etapa" />
 
         <p class="closed-summary">
-          Já encerradas: <strong>{{ closedSummary().delivered }}</strong> entregues e
-          <strong>{{ closedSummary().canceled }}</strong> canceladas.
+          Já encerradas:
+          <a routerLink="/ordens" [queryParams]="{ status: 'DELIVERED' }" class="summary-link">
+            <strong>{{ closedSummary().delivered }}</strong> entregues
+          </a>
+          e
+          <a routerLink="/ordens" [queryParams]="{ status: 'CANCELED' }" class="summary-link">
+            <strong>{{ closedSummary().canceled }}</strong> canceladas
+          </a>.
         </p>
       } @else {
         <cp-empty-state

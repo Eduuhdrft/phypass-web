@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
 
 /** Uma linha do gráfico: rótulo, valor e se ela é ativa ou apenas contexto. */
 export interface BarListItem {
@@ -6,27 +7,12 @@ export interface BarListItem {
   value: number;
   /** Linhas em contexto ficam em cinza; as ativas ficam na cor de destaque. */
   muted?: boolean;
+  link?: string;
+  queryParams?: Record<string, string | boolean | number>;
 }
 
 /**
  * Barras horizontais para comparar magnitude entre categorias nomeadas.
- *
- * <p>
- * Decisões que valem registro:
- * </p>
- * <ul>
- *   <li><b>Uma cor só.</b> É uma série única — o comprimento da barra já mostra a
- *       quantidade e a ordem das linhas já mostra a sequência do fluxo. Pintar
- *       cada linha de uma cor gastaria o canal de identidade para reencodar o que
- *       o tamanho da barra mostra, e nenhuma paleta sobrevive a dez cores
- *       distinguíveis sob daltonismo.</li>
- *   <li><b>Destaque em vez de arco-íris.</b> O que ainda está na oficina fica na
- *       cor principal; o que já saiu fica em cinza. É a leitura que o dono precisa
- *       em um segundo.</li>
- *   <li><b>Tabela de verdade.</b> A marcação é uma tabela: o valor está sempre em
- *       texto, então leitor de tela, impressão e alto contraste funcionam sem a
- *       cor.</li>
- * </ul>
  */
 @Component({
   selector: 'cp-bar-list',
@@ -42,7 +28,14 @@ export interface BarListItem {
       </thead>
       <tbody>
         @for (item of items(); track item.label) {
-          <tr>
+          <tr
+            [class.clickable]="!!item.link"
+            [attr.tabindex]="item.link ? 0 : null"
+            [attr.role]="item.link ? 'link' : null"
+            [attr.title]="item.link ? 'Ver ' + item.label : null"
+            (click)="navigate(item)"
+            (keydown.enter)="navigate(item)"
+          >
             <th scope="row" class="bar-label" [title]="item.label">{{ item.label }}</th>
             <td class="bar-cell">
               <span class="bar-track" aria-hidden="true">
@@ -115,6 +108,20 @@ export interface BarListItem {
         color: var(--cp-text);
       }
 
+      .bars tr.clickable {
+        cursor: pointer;
+      }
+      .bars tr.clickable:hover .bar-label {
+        color: var(--cp-primary);
+      }
+      .bars tr.clickable:hover .bar-track {
+        background: var(--cp-border);
+      }
+      .bars tr.clickable:focus-visible {
+        outline: 2px solid var(--cp-border-focus);
+        outline-offset: 2px;
+      }
+
       @media (max-width: 480px) {
         .bar-label {
           max-width: 120px;
@@ -124,6 +131,8 @@ export interface BarListItem {
   ],
 })
 export class BarListComponent {
+  private readonly router = inject(Router);
+
   readonly items = input.required<BarListItem[]>();
   /** Descrição para leitor de tela; a tabela é invisível mas navegável. */
   readonly caption = input('Distribuição por categoria');
@@ -133,5 +142,12 @@ export class BarListComponent {
 
   protected widthOf(value: number): number {
     return value === 0 ? 0 : Math.max(2, (value / this.max()) * 100);
+  }
+
+  protected navigate(item: BarListItem): void {
+    if (!item.link) {
+      return;
+    }
+    void this.router.navigate([item.link], { queryParams: item.queryParams });
   }
 }
