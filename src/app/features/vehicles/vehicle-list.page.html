@@ -44,7 +44,18 @@
         <tbody>
           @for (vehicle of page().content; track vehicle.id) {
             <tr [class.inactive-row]="!vehicle.active">
-              <td data-label="Placa"><strong>{{ formatPlate(vehicle.plate) }}</strong></td>
+              <td data-label="Placa">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  @if (vehicle.coverPhotoUrl) {
+                    <img
+                      [src]="vehicle.coverPhotoUrl"
+                      [alt]="vehicle.brand + ' ' + vehicle.model"
+                      style="width: 42px; height: 42px; border-radius: 8px; object-fit: cover; border: 1px solid var(--cp-border); flex-shrink: 0;"
+                    />
+                  }
+                  <strong>{{ formatPlate(vehicle.plate) }}</strong>
+                </div>
+              </td>
               <td data-label="Veículo">
                 <span class="primary-cell">
                   <span class="primary-text">{{ vehicle.brand }} {{ vehicle.model }}</span>

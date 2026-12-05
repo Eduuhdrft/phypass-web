@@ -21,6 +21,7 @@ export interface VehicleResponse {
   color: string | null;
   notes: string | null;
   active: boolean;
+  coverPhotoUrl: string | null;
   createdAt: string;
 }
 
