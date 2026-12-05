@@ -1,11 +1,28 @@
 <cp-page-header title="Peças" subtitle="Estoque, preços e reposição.">
-  @if (canManage()) {
-    <a routerLink="/pecas/nova" class="cp-btn cp-btn-primary">
-      <mat-icon aria-hidden="true">add</mat-icon>
-      Nova peça
-    </a>
-  }
+  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+    <button type="button" class="cp-btn cp-btn-ghost" (click)="openCameraScanner()">
+      <mat-icon aria-hidden="true">qr_code_scanner</mat-icon>
+      Ler câmera
+    </button>
+    @if (canManage()) {
+      <a routerLink="/pecas/nova" class="cp-btn cp-btn-primary">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Nova peça
+      </a>
+    }
+  </div>
 </cp-page-header>
+
+<div class="scan-bar">
+  <mat-icon aria-hidden="true" class="scan-icon">barcode_reader</mat-icon>
+  <input
+    type="text"
+    class="cp-input scan-input"
+    placeholder="Bipe aqui com leitor USB (+ Enter) para dar entrada ou cadastrar..."
+    (keydown.enter)="onUsbScan($event)"
+    aria-label="Leitor de código de barras USB"
+  />
+</div>
 
 <div class="filters">
   <!-- Placeholder curto de propósito: com cinco filtros na barra, um texto mais
@@ -94,12 +111,21 @@
           @for (part of page().content; track part.id) {
             <tr [class.inactive-row]="!part.active">
               <td data-label="Peça">
-                <span class="primary-cell">
-                  <span class="primary-text">{{ part.name }}</span>
-                  <span class="secondary-text">
-                    {{ part.code || 'Sem código' }}@if (part.manufacturer) { · {{ part.manufacturer }} }
+                <div class="part-cell-wrap">
+                  <div class="part-thumb">
+                    @if (part.imageUrl) {
+                      <img [src]="part.imageUrl" [alt]="part.name" />
+                    } @else {
+                      <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                    }
+                  </div>
+                  <span class="primary-cell">
+                    <span class="primary-text">{{ part.name }}</span>
+                    <span class="secondary-text">
+                      {{ part.code || 'Sem código' }}@if (part.manufacturer) { · {{ part.manufacturer }} }
+                    </span>
                   </span>
-                </span>
+                </div>
               </td>
               <td data-label="Tipo">
                 @if (part.partTypeName) {

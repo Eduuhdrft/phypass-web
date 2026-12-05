@@ -1,13 +1,16 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { PartApi } from '../../core/api/part.api';
 import { PartTypeApi } from '../../core/api/part-type.api';
 import { apiErrorMessage, apiFieldErrors } from '../../core/http/api-error.util';
 import { PartTypeResponse } from '../../core/models/part-type.model';
 import { SnackbarService } from '../../core/services/snackbar.service';
+import { compressImageToDataUri } from '../../core/utils/image-compress.util';
+import { BarcodeScannerDialog } from '../../shared/components/barcode-scanner/barcode-scanner.dialog';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 
@@ -34,6 +37,8 @@ export class PartFormPage {
   private readonly api = inject(PartApi);
   private readonly partTypeApi = inject(PartTypeApi);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly dialog = inject(MatDialog);
   private readonly snackbar = inject(SnackbarService);
 
   protected readonly form = this.fb.nonNullable.group({
@@ -46,6 +51,9 @@ export class PartFormPage {
     minimumStock: [0, [Validators.required, Validators.min(0)]],
     initialStock: [0, [Validators.min(0)]],
   });
+
+  protected readonly imageUrl = signal<string | null>(null);
+  protected readonly processingImage = signal(false);
 
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
@@ -77,6 +85,11 @@ export class PartFormPage {
       const id = this.id();
       if (id) {
         this.loadPart(id);
+      } else {
+        const scannedCode = this.route.snapshot.queryParamMap.get('code')?.trim();
+        if (scannedCode) {
+          this.form.patchValue({ code: scannedCode });
+        }
       }
     });
   }
@@ -94,6 +107,7 @@ export class PartFormPage {
           salePrice: part.salePrice,
           minimumStock: part.minimumStock,
         });
+        this.imageUrl.set(part.imageUrl ?? null);
         this.currentStock.set(part.stockQuantity);
         this.loading.set(false);
       },
@@ -102,6 +116,39 @@ export class PartFormPage {
         this.errorMessage.set(apiErrorMessage(error));
       },
     });
+  }
+
+  protected scanBarcode(): void {
+    const ref = this.dialog.open(BarcodeScannerDialog, { width: '460px', maxWidth: '95vw' });
+    ref.afterClosed().subscribe((code) => {
+      if (code) {
+        this.form.patchValue({ code });
+        this.snackbar.success(`Código lido: ${code}`);
+      }
+    });
+  }
+
+  protected async onPhotoSelected(event: Event): Promise<void> {
+    const inputEl = event.target as HTMLInputElement;
+    const file = inputEl.files?.[0];
+    inputEl.value = '';
+    if (!file) {
+      return;
+    }
+
+    this.processingImage.set(true);
+    try {
+      const dataUri = await compressImageToDataUri(file, 640, 0.8);
+      this.imageUrl.set(dataUri);
+    } catch {
+      this.snackbar.error('Não foi possível processar a imagem.');
+    } finally {
+      this.processingImage.set(false);
+    }
+  }
+
+  protected removePhoto(): void {
+    this.imageUrl.set(null);
   }
 
   protected submit(): void {
@@ -125,6 +172,7 @@ export class PartFormPage {
       minimumStock: Number(value.minimumStock) || 0,
       // Na edição o saldo é intocado: quem muda estoque é a movimentação.
       initialStock: id ? null : Number(value.initialStock) || 0,
+      imageUrl: this.imageUrl(),
     };
 
     const request = id ? this.api.update(id, body) : this.api.create(body);

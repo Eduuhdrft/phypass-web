@@ -18,6 +18,7 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
 import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
 import { SearchInputComponent } from '../../shared/components/search-input/search-input.component';
 import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
+import { BarcodeScannerDialog } from '../../shared/components/barcode-scanner/barcode-scanner.dialog';
 import { StockMovementDialog } from './stock-movement.dialog';
 
 /** Peças e estoque. */
@@ -121,6 +122,46 @@ export class PartListPage {
   protected onSearch(term: string): void {
     this.query.update((current) => ({ ...current, q: term, page: 0 }));
     this.load();
+  }
+
+  protected openCameraScanner(): void {
+    const ref = this.dialog.open(BarcodeScannerDialog, { width: '460px', maxWidth: '95vw' });
+    ref.afterClosed().subscribe((code) => {
+      if (code) {
+        this.handleScannedCode(code);
+      }
+    });
+  }
+
+  protected onUsbScan(event: Event): void {
+    event.preventDefault();
+    const input = event.target as HTMLInputElement;
+    const code = input.value.trim();
+    input.value = '';
+    if (code) {
+      this.handleScannedCode(code);
+    }
+  }
+
+  private handleScannedCode(code: string): void {
+    this.api.findByCode(code).subscribe({
+      next: (part) => {
+        if (this.canManage()) {
+          this.snackbar.success(`Peça encontrada: ${part.name}`);
+          this.moveStock(part);
+        } else {
+          this.onSearch(code);
+        }
+      },
+      error: () => {
+        if (this.canManage()) {
+          this.snackbar.success(`Código "${code}" ainda não cadastrado. Abrindo cadastro...`);
+          void this.router.navigate(['/pecas/nova'], { queryParams: { code } });
+        } else {
+          this.snackbar.error(`Nenhuma peça encontrada com o código "${code}".`);
+        }
+      },
+    });
   }
 
   /**

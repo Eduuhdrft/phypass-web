@@ -46,6 +46,12 @@ export class PartApi {
     });
   }
 
+  findByCode(code: string): Observable<PartResponse> {
+    return this.http.get<PartResponse>(`${this.url}/by-code`, {
+      params: toHttpParams({ code }),
+    });
+  }
+
   getById(id: string): Observable<PartResponse> {
     return this.http.get<PartResponse>(`${this.url}/${id}`);
   }

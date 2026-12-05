@@ -17,9 +17,36 @@
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <h2 class="form-section-title">Identificação</h2>
-      <p class="form-section-hint">Código e fabricante ajudam a achar a peça certa na hora do orçamento.</p>
+      <p class="form-section-hint">Código, foto e fabricante ajudam a achar a peça certa na hora do orçamento.</p>
 
       <div class="cp-form-grid">
+        <div class="cp-field cp-field-full">
+          <span class="cp-label">Foto da peça</span>
+          <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 4px;">
+            <div style="width: 72px; height: 72px; border-radius: 10px; border: 1px solid var(--cp-border); background: var(--cp-bg-subtle); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;">
+              @if (imageUrl()) {
+                <img [src]="imageUrl()!" alt="Foto da peça" style="width: 100%; height: 100%; object-fit: cover;" />
+              } @else {
+                <mat-icon aria-hidden="true" style="color: var(--cp-text-secondary);">inventory_2</mat-icon>
+              }
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <label class="cp-btn cp-btn-ghost" style="cursor: pointer;">
+                <mat-icon aria-hidden="true">photo_camera</mat-icon>
+                {{ processingImage() ? 'Processando...' : (imageUrl() ? 'Trocar foto' : 'Adicionar foto') }}
+                <input type="file" accept="image/*" hidden (change)="onPhotoSelected($event)" [disabled]="processingImage()" />
+              </label>
+              @if (imageUrl()) {
+                <button type="button" class="cp-btn cp-btn-ghost" (click)="removePhoto()">
+                  <mat-icon aria-hidden="true">delete_outline</mat-icon>
+                  Remover
+                </button>
+              }
+            </div>
+          </div>
+          <span class="field-hint">Aparece em miniatura ao lado da peça no estoque para identificação rápida.</span>
+        </div>
+
         <div class="cp-field cp-field-full">
           <label class="cp-label" for="name">Nome</label>
           <input id="name" type="text" class="cp-input" formControlName="name"
@@ -31,8 +58,17 @@
         </div>
 
         <div class="cp-field">
-          <label class="cp-label" for="code">Código</label>
-          <input id="code" type="text" class="cp-input" formControlName="code" placeholder="Referência do fornecedor" />
+          <label class="cp-label" for="code">Código / Código de barras</label>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <input id="code" type="text" class="cp-input" formControlName="code"
+                   placeholder="Bipe com leitor USB ou digite"
+                   (keydown.enter)="$event.preventDefault()" />
+            <button type="button" class="cp-btn cp-btn-ghost" (click)="scanBarcode()"
+                    aria-label="Escanear código de barras com a câmera" style="flex-shrink: 0;">
+              <mat-icon aria-hidden="true">qr_code_scanner</mat-icon>
+              Câmera
+            </button>
+          </div>
         </div>
 
         <div class="cp-field">

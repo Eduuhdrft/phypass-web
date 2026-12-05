@@ -16,6 +16,7 @@ export interface PartResponse {
   /** Calculado no servidor: já indica o que precisa de reposição. */
   belowMinimumStock: boolean;
   active: boolean;
+  imageUrl: string | null;
   createdAt: string;
 }
 
@@ -30,6 +31,7 @@ export interface PartRequest {
   minimumStock: number;
   /** Só vale na criação: vira a primeira movimentação de entrada. */
   initialStock?: number | null;
+  imageUrl?: string | null;
 }
 
 export interface StockMovementRequest {
