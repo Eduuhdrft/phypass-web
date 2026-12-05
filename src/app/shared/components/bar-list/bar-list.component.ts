@@ -164,10 +164,15 @@ export interface BarListItem {
 
       @media (max-width: 480px) {
         .bar-label {
-          max-width: 120px;
+          max-width: 118px;
+          font-size: 12px;
         }
         .leds {
-          grid-template-columns: repeat(10, minmax(4px, 1fr));
+          grid-template-columns: repeat(14, minmax(3px, 1fr));
+          gap: 2px;
+        }
+        .led {
+          height: 10px;
         }
       }
     `,
