@@ -273,7 +273,7 @@
       <section class="cp-card">
         <h2 class="card-title">Veículo e cliente</h2>
         <dl class="facts">
-          <div><dt>Placa</dt><dd class="plate">{{ os.vehiclePlate }}</dd></div>
+          <div><dt>Placa</dt><dd><cp-plate [plate]="os.vehiclePlate" size="sm" /></dd></div>
           <div><dt>Veículo</dt><dd>{{ os.vehicleDescription }}</dd></div>
           <div><dt>Cliente</dt><dd>{{ os.customerName }}</dd></div>
         </dl>

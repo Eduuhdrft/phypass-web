@@ -1,18 +1,18 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 
-/** Uma linha do gráfico: rótulo, valor e se ela é ativa ou apenas contexto. */
+/** Uma linha do gráfico: rótulo, valor e ação opcional ao clicar. */
 export interface BarListItem {
   label: string;
   value: number;
-  /** Linhas em contexto ficam em cinza; as ativas ficam na cor de destaque. */
   muted?: boolean;
+  tone?: 'primary' | 'amber' | 'green' | 'red';
   link?: string;
   queryParams?: Record<string, string | boolean | number>;
 }
 
 /**
- * Barras horizontais para comparar magnitude entre categorias nomeadas.
+ * Barras horizontais: modo padrão contínuo ou modo 'led' (segmentos de painel).
  */
 @Component({
   selector: 'cp-bar-list',
@@ -38,13 +38,21 @@ export interface BarListItem {
           >
             <th scope="row" class="bar-label" [title]="item.label">{{ item.label }}</th>
             <td class="bar-cell">
-              <span class="bar-track" aria-hidden="true">
-                <span
-                  class="bar-fill"
-                  [class.muted]="item.muted"
-                  [style.width.%]="widthOf(item.value)"
-                ></span>
-              </span>
+              @if (variant() === 'led') {
+                <span class="leds" aria-hidden="true">
+                  @for (lit of segmentsOf(item.value); track $index) {
+                    <span [class]="ledClass(lit, item.tone)"></span>
+                  }
+                </span>
+              } @else {
+                <span class="bar-track" aria-hidden="true">
+                  <span
+                    class="bar-fill"
+                    [class.muted]="item.muted"
+                    [style.width.%]="widthOf(item.value)"
+                  ></span>
+                </span>
+              }
               <span class="bar-value">{{ item.value }}</span>
             </td>
           </tr>
@@ -62,18 +70,18 @@ export interface BarListItem {
         border-collapse: collapse;
       }
       .bars tr + tr > * {
-        padding-top: 8px;
+        padding-top: 9px;
       }
       .bar-label {
         font-size: 13px;
-        font-weight: 400;
+        font-weight: 500;
         color: var(--cp-text-secondary);
         text-align: left;
         padding-right: 12px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        max-width: 190px;
+        max-width: 195px;
       }
       .bar-cell {
         display: flex;
@@ -84,26 +92,58 @@ export interface BarListItem {
       .bar-track {
         flex: 1;
         min-width: 40px;
-        height: 8px;
-        border-radius: 4px;
+        height: 6px;
+        border-radius: 3px;
         background: var(--cp-bg-hover);
         overflow: hidden;
       }
       .bar-fill {
         display: block;
         height: 100%;
-        /* Ponta arredondada só do lado do dado; a base fica ancorada no zero. */
-        border-radius: 0 4px 4px 0;
+        border-radius: 0 3px 3px 0;
         background: var(--cp-primary);
         transition: width var(--cp-transition);
       }
       .bar-fill.muted {
         background: var(--cp-text-muted);
       }
+
+      /* Segmentos estilo LED de painel de moto */
+      .leds {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(14, minmax(4px, 1fr));
+        gap: 3px;
+        min-width: 72px;
+      }
+      .led {
+        height: 12px;
+        border-radius: 2px;
+        background: var(--cp-bg-hover);
+        border: 1px solid var(--cp-border);
+      }
+      .led.lit {
+        border-color: transparent;
+      }
+      .led.lit.primary {
+        background: var(--cp-primary);
+      }
+      .led.lit.amber {
+        background: var(--cp-warning);
+      }
+      .led.lit.green {
+        background: var(--cp-success);
+      }
+      .led.lit.red {
+        background: var(--cp-danger);
+      }
+
       .bar-value {
         min-width: 2.5ch;
         text-align: right;
+        font-family: var(--cp-font-mono);
         font-size: 13px;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
         color: var(--cp-text);
       }
@@ -126,6 +166,9 @@ export interface BarListItem {
         .bar-label {
           max-width: 120px;
         }
+        .leds {
+          grid-template-columns: repeat(10, minmax(4px, 1fr));
+        }
       }
     `,
   ],
@@ -134,14 +177,23 @@ export class BarListComponent {
   private readonly router = inject(Router);
 
   readonly items = input.required<BarListItem[]>();
-  /** Descrição para leitor de tela; a tabela é invisível mas navegável. */
   readonly caption = input('Distribuição por categoria');
+  readonly variant = input<'solid' | 'led'>('solid');
 
-  /** Escala comum a todas as barras, para o comprimento ser comparável. */
   private readonly max = computed(() => Math.max(1, ...this.items().map((item) => item.value)));
 
   protected widthOf(value: number): number {
     return value === 0 ? 0 : Math.max(2, (value / this.max()) * 100);
+  }
+
+  protected segmentsOf(value: number): boolean[] {
+    const total = 14;
+    const count = value <= 0 ? 0 : Math.max(1, Math.round((value / this.max()) * total));
+    return Array.from({ length: total }, (_, idx) => idx < count);
+  }
+
+  protected ledClass(lit: boolean, tone?: BarListItem['tone']): string {
+    return lit ? `led lit ${tone ?? 'primary'}` : 'led';
   }
 
   protected navigate(item: BarListItem): void {

@@ -58,7 +58,7 @@
               <td data-label="OS"><span class="order-number">#{{ order.number }}</span></td>
               <td data-label="Veículo">
                 <span class="primary-cell">
-                  <span class="plate">{{ order.vehiclePlate }}</span>
+                  <cp-plate [plate]="order.vehiclePlate" size="sm" />
                   <span class="secondary-text">{{ order.vehicleDescription }}</span>
                 </span>
               </td>

@@ -33,6 +33,7 @@ import {
 } from '../../core/utils/whatsapp.util';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { PlateComponent } from '../../shared/components/plate/plate.component';
 import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
 import { SendQuoteDialog, SendQuoteDialogResult } from './send-quote.dialog';
@@ -64,6 +65,7 @@ import { WorkOrderItemDialog } from './work-order-item.dialog';
     DecimalPipe,
     MatIconModule,
     PageHeaderComponent,
+    PlateComponent,
     SkeletonComponent,
     StatusBadgeComponent,
   ],

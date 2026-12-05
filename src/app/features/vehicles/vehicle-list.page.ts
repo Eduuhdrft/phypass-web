@@ -13,6 +13,7 @@ import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/c
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
+import { PlateComponent } from '../../shared/components/plate/plate.component';
 import { SearchInputComponent } from '../../shared/components/search-input/search-input.component';
 import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 
@@ -25,8 +26,9 @@ import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.com
     DecimalPipe,
     MatIconModule,
     PageHeaderComponent,
-    SearchInputComponent,
     PaginatorComponent,
+    PlateComponent,
+    SearchInputComponent,
     EmptyStateComponent,
     SkeletonComponent,
   ],
@@ -121,10 +123,5 @@ export class VehicleListPage {
       },
       error: (error: unknown) => this.snackbar.error(apiErrorMessage(error)),
     });
-  }
-
-  /** Mostra a placa no formato que a pessoa está acostumada a ler. */
-  protected formatPlate(plate: string): string {
-    return plate.length === 7 ? `${plate.slice(0, 3)}-${plate.slice(3)}` : plate;
   }
 }

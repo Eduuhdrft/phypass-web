@@ -21,6 +21,7 @@ import { PaginatorComponent } from '../../shared/components/paginator/paginator.
 import { SearchInputComponent } from '../../shared/components/search-input/search-input.component';
 import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
+import { PlateComponent } from '../../shared/components/plate/plate.component';
 
 /** Ordens de serviço da oficina. */
 @Component({
@@ -37,6 +38,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
     EmptyStateComponent,
     SkeletonComponent,
     StatusBadgeComponent,
+    PlateComponent,
   ],
   templateUrl: './work-order-list.page.html',
   styleUrls: ['../_shared/list-page.css', './work-order-list.page.css'],

@@ -1,26 +1,23 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, input } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
+import { CpIconName, IconComponent } from '../icon/icon.component';
+
 /**
- * Número de destaque do painel.
- *
- * Um valor único não vira gráfico: vira um número grande com rótulo. Quando há
- * uma tela por trás, o cartão inteiro é o link, para o alvo de toque cobrir o
- * cartão e não só o texto.
+ * Número de destaque do painel, com tipografia mono e borda seca de instrumento.
  */
 @Component({
   selector: 'cp-stat-tile',
   standalone: true,
-  imports: [MatIconModule, RouterLink, NgTemplateOutlet],
+  imports: [IconComponent, RouterLink, NgTemplateOutlet],
   template: `
     @if (link()) {
-      <a class="tile" [routerLink]="link()" [queryParams]="queryParams()">
+      <a class="tile" [class.alert]="alert()" [routerLink]="link()" [queryParams]="queryParams()">
         <ng-container [ngTemplateOutlet]="body" />
       </a>
     } @else {
-      <div class="tile">
+      <div class="tile" [class.alert]="alert()">
         <ng-container [ngTemplateOutlet]="body" />
       </div>
     }
@@ -28,7 +25,7 @@ import { RouterLink } from '@angular/router';
     <ng-template #body>
       <div class="tile-head">
         <span class="tile-label">{{ label() }}</span>
-        <mat-icon class="tile-icon" [class.alert]="alert()" aria-hidden="true">{{ icon() }}</mat-icon>
+        <cp-icon class="tile-icon" [class.alert]="alert()" [name]="icon()" [size]="18" />
       </div>
       <strong class="tile-value" [class.alert]="alert()">{{ value() }}</strong>
       @if (hint()) {
@@ -45,19 +42,24 @@ import { RouterLink } from '@angular/router';
         display: flex;
         flex-direction: column;
         gap: 6px;
-        padding: 20px;
+        padding: 16px 18px;
         background: var(--cp-bg-card);
         border: 1px solid var(--cp-border);
         border-radius: var(--cp-radius);
-        box-shadow: var(--cp-shadow);
         color: inherit;
         text-decoration: none;
         height: 100%;
-        transition: box-shadow var(--cp-transition), transform var(--cp-transition);
+        transition: border-color var(--cp-transition), background-color var(--cp-transition);
+      }
+      .tile.alert {
+        border-color: rgba(220, 38, 38, 0.35);
       }
       a.tile:hover {
-        box-shadow: var(--cp-shadow-md);
-        transform: translateY(-2px);
+        border-color: var(--cp-primary);
+        background: var(--cp-bg-card);
+      }
+      a.tile.alert:hover {
+        border-color: var(--cp-danger);
       }
       a.tile:focus-visible {
         outline: 2px solid var(--cp-border-focus);
@@ -70,23 +72,25 @@ import { RouterLink } from '@angular/router';
         gap: 8px;
       }
       .tile-label {
-        font-size: 13px;
+        font-size: 12px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
         color: var(--cp-text-secondary);
       }
       .tile-icon {
-        color: var(--cp-primary);
-        font-size: 20px;
-        width: 20px;
-        height: 20px;
+        color: var(--cp-text-muted);
       }
       .tile-icon.alert,
       .tile-value.alert {
         color: var(--cp-danger-fg);
       }
       .tile-value {
-        font-size: 30px;
-        font-weight: 600;
-        line-height: 1.1;
+        font-family: var(--cp-font-mono);
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
         color: var(--cp-text);
         font-variant-numeric: tabular-nums;
       }
@@ -100,10 +104,9 @@ import { RouterLink } from '@angular/router';
 export class StatTileComponent {
   readonly label = input.required<string>();
   readonly value = input.required<string | number>();
-  readonly icon = input('insights');
+  readonly icon = input<CpIconName>('chart');
   readonly hint = input<string>('');
   readonly link = input<string | null>(null);
   readonly queryParams = input<Record<string, string | boolean | number> | null>(null);
-  /** Destaca em vermelho quando o número pede ação, como estoque abaixo do mínimo. */
   readonly alert = input(false);
 }

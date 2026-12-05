@@ -1,13 +1,13 @@
 <aside class="sidebar" [class.open]="open()" aria-label="Navegação principal">
-  <div class="brand">
-    <cp-moto-icon name="brand" [size]="28" class="brand-icon" />
+  <a class="brand" routerLink="/painel" (click)="close.emit()" aria-label="PhyPass — Painel">
+    <cp-moto-icon name="brand" [size]="30" class="brand-icon" />
     <div class="brand-text">
       <span class="brand-name">PhyPass</span>
       @if (workshopName()) {
         <span class="brand-workshop" [title]="workshopName()!">{{ workshopName() }}</span>
       }
     </div>
-  </div>
+  </a>
 
   <nav class="nav">
     @for (item of items(); track item.route) {
@@ -16,10 +16,13 @@
         [routerLink]="item.route"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: false }"
+        [matTooltip]="item.label"
+        matTooltipPosition="right"
+        [attr.aria-label]="item.label"
         (click)="close.emit()"
       >
-        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-        <span>{{ item.label }}</span>
+        <cp-icon [name]="item.icon" [size]="20" />
+        <span class="nav-label">{{ item.label }}</span>
       </a>
     }
   </nav>

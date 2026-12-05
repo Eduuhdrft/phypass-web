@@ -1,17 +1,17 @@
 /**
  * PhyPass - Sistema de tema com Angular Material 3
- * Paleta de oficina mecânica: grafite neutro com acento cobre/âmbar (#C2410C)
+ * Direção "Garagem / Instrumento": claro (papel técnico/aço) e escuro (asfalto),
+ * cantos curtos, Space Grotesk nos títulos e JetBrains Mono em números e placas.
  */
 @use '@angular/material' as mat;
 
-/* Angular Material Theme Base */
 html {
   @include mat.theme((
     color: (
       primary: mat.$orange-palette,
       tertiary: mat.$cyan-palette,
     ),
-    typography: Roboto,
+    typography: 'Space Grotesk',
     density: 0,
   ));
 }
@@ -19,107 +19,107 @@ html {
 /* ===== CSS Custom Properties - Light Theme (padrão) ===== */
 :root,
 body.light-theme {
-  --cp-primary: #C2410C;
-  --cp-primary-hover: #9A3412;
-  --cp-primary-light: #FFF7ED;
-  --cp-primary-rgb: 194, 65, 12;
+  --cp-font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --cp-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --cp-bg: #F6F7F9;
+  --cp-primary: #D83B0E;
+  --cp-primary-hover: #B8310B;
+  --cp-primary-light: #FFF1EB;
+  --cp-primary-rgb: 216, 59, 14;
+
+  --cp-bg: #F3F3F1;
   --cp-bg-card: #FFFFFF;
   --cp-bg-sidebar: #FFFFFF;
   --cp-bg-navbar: #FFFFFF;
   --cp-bg-input: #FFFFFF;
-  --cp-bg-hover: #F1F3F5;
-  --cp-bg-skeleton: #E6E8EC;
+  --cp-bg-hover: #EAEAE6;
+  --cp-bg-skeleton: #E2E2DE;
 
   --cp-text: #111318;
-  --cp-text-secondary: #525866;
-  --cp-text-muted: #687082;
+  --cp-text-secondary: #4E5460;
+  --cp-text-muted: #666D7A;
   --cp-text-on-primary: #FFFFFF;
 
-  --cp-border: #E2E5EB;
-  --cp-border-focus: #C2410C;
-  --cp-shadow: 0 1px 2px rgba(17, 19, 24, 0.05);
-  --cp-shadow-md: 0 4px 10px -2px rgba(17, 19, 24, 0.08);
-  --cp-shadow-lg: 0 12px 24px -6px rgba(17, 19, 24, 0.12);
+  --cp-border: #DADAD4;
+  --cp-border-focus: #D83B0E;
+  --cp-shadow: 0 1px 0 rgba(17, 19, 24, 0.04);
+  --cp-shadow-md: 0 4px 12px -4px rgba(17, 19, 24, 0.09);
+  --cp-shadow-lg: 0 14px 28px -8px rgba(17, 19, 24, 0.14);
 
   --cp-success: #0F766E;
-  --cp-success-bg: #ECFDF5;
-  --cp-success-fg: #047857;
+  --cp-success-bg: #E6F7F4;
+  --cp-success-fg: #0D5E57;
   --cp-warning: #D97706;
-  --cp-warning-bg: #FFFBEB;
-  --cp-warning-fg: #B45309;
+  --cp-warning-bg: #FEF6E6;
+  --cp-warning-fg: #9A4A03;
   --cp-danger: #DC2626;
-  --cp-danger-bg: #FEF2F2;
+  --cp-danger-bg: #FEEFEF;
   --cp-danger-fg: #B91C1C;
   --cp-info: #0284C7;
-  --cp-info-bg: #F0F9FF;
+  --cp-info-bg: #EAF6FD;
   --cp-info-fg: #0369A1;
-  --cp-primary-fg: #9A3412;
+  --cp-primary-fg: #B8310B;
 
   --cp-chart-gross: #0F766E;
-  --cp-chart-expense: #C2410C;
-  --cp-neutral-bg: #F1F3F5;
-  --cp-neutral-fg: #475569;
+  --cp-chart-expense: #D83B0E;
+  --cp-neutral-bg: #ECECE8;
+  --cp-neutral-fg: #444A54;
 
-  --cp-sidebar-width: 260px;
-  --cp-navbar-height: 64px;
-  --cp-radius: 10px;
-  --cp-radius-sm: 8px;
-  --cp-radius-lg: 14px;
-  --cp-transition: 0.18s ease;
+  /* Rail fino de ícones no desktop; no mobile abre como gaveta com rótulos. */
+  --cp-sidebar-width: 72px;
+  --cp-navbar-height: 56px;
+  --cp-radius: 6px;
+  --cp-radius-sm: 4px;
+  --cp-radius-lg: 10px;
+  --cp-transition: 0.16s ease;
 
   color-scheme: light;
 }
 
 /* ===== CSS Custom Properties - Dark Theme ===== */
 body.dark-theme {
-  --cp-primary: #FB923C;
-  --cp-primary-hover: #FDBA74;
-  --cp-primary-light: #2A1A12;
-  --cp-primary-rgb: 251, 146, 60;
+  --cp-primary: #FF6B35;
+  --cp-primary-hover: #FF8559;
+  --cp-primary-light: #2A1610;
+  --cp-primary-rgb: 255, 107, 53;
 
-  --cp-bg: #0D0F12;
-  --cp-bg-card: #15181E;
-  --cp-bg-sidebar: #111419;
-  --cp-bg-navbar: #111419;
-  --cp-bg-input: #1A1E26;
-  --cp-bg-hover: #1E232D;
-  --cp-bg-skeleton: #222732;
+  --cp-bg: #0C0E11;
+  --cp-bg-card: #13161B;
+  --cp-bg-sidebar: #0F1216;
+  --cp-bg-navbar: #0F1216;
+  --cp-bg-input: #171B21;
+  --cp-bg-hover: #1C2129;
+  --cp-bg-skeleton: #1E232B;
 
-  --cp-text: #F1F3F5;
-  --cp-text-secondary: #9CA3AF;
-  --cp-text-muted: #868E9B;
+  --cp-text: #F2F4F7;
+  --cp-text-secondary: #98A1B0;
+  --cp-text-muted: #7B8494;
   --cp-text-on-primary: #111318;
 
-  --cp-border: #252A34;
-  --cp-border-focus: #FB923C;
-  --cp-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --cp-shadow-md: 0 4px 10px -2px rgba(0, 0, 0, 0.45);
-  --cp-shadow-lg: 0 12px 24px -6px rgba(0, 0, 0, 0.55);
+  --cp-border: #232832;
+  --cp-border-focus: #FF6B35;
+  --cp-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+  --cp-shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.45);
+  --cp-shadow-lg: 0 16px 32px -8px rgba(0, 0, 0, 0.6);
 
-  /* O modo escuro tem os próprios passos, medidos contra as superfícies escuras.
-     Não é a inversão automática do tema claro. */
-  --cp-success: #34D399;
-  --cp-success-bg: #064E3B;
-  --cp-success-fg: #34D399; /* 5,06:1 */
+  --cp-success: #2DD4BF;
+  --cp-success-bg: #0D2D2A;
+  --cp-success-fg: #2DD4BF;
   --cp-warning: #FBBF24;
-  --cp-warning-bg: #78350F;
-  --cp-warning-fg: #FBBF24; /* 5,43:1 */
+  --cp-warning-bg: #2E2009;
+  --cp-warning-fg: #FBBF24;
   --cp-danger: #F87171;
-  --cp-danger-bg: #7F1D1D;
-  --cp-danger-fg: #FCA5A5; /* 5,28:1 */
+  --cp-danger-bg: #331416;
+  --cp-danger-fg: #FCA5A5;
   --cp-info: #60A5FA;
-  --cp-info-bg: #1E3A5F;
-  --cp-info-fg: #60A5FA; /* 4,52:1 */
-  --cp-primary-fg: #FDBA74;
+  --cp-info-bg: #13253D;
+  --cp-info-fg: #7DB8FC;
+  --cp-primary-fg: #FF9E75;
 
-  /* Passos próprios do modo escuro, medidos contra o cartão escuro (#15181E),
-     não a inversão automática dos claros. ΔE 28,2 em protanopia. */
   --cp-chart-gross: #2DD4BF;
-  --cp-chart-expense: #D97706;
-  --cp-neutral-bg: #1E232D;
-  --cp-neutral-fg: #CBD5E1; /* 9,71:1 */
+  --cp-chart-expense: #F59E0B;
+  --cp-neutral-bg: #1C2129;
+  --cp-neutral-fg: #CBD5E1;
 
   color-scheme: dark;
 }
@@ -128,7 +128,7 @@ body.dark-theme {
 body {
   background-color: var(--cp-bg);
   color: var(--cp-text);
-  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--cp-font-sans);
   margin: 0;
   transition: background-color var(--cp-transition), color var(--cp-transition);
   -webkit-font-smoothing: antialiased;

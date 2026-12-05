@@ -1,12 +1,17 @@
 <cp-page-header
   [title]="firstName() ? 'Olá, ' + firstName() : 'Painel'"
-  subtitle="Como está a operação da sua oficina agora."
-/>
+  [subtitle]="todayLabel + ' · operação da oficina'"
+>
+  <a class="cp-btn cp-btn-primary" routerLink="/ordens/nova">
+    <cp-icon name="clipboard" [size]="16" />
+    Nova OS
+  </a>
+</cp-page-header>
 
 @if (loading()) {
   <div class="cp-grid cp-grid-stats">
     @for (placeholder of [1, 2, 3, 4, 5]; track placeholder) {
-      <div class="cp-card"><cp-skeleton height="72px" /></div>
+      <div class="cp-card"><cp-skeleton height="68px" /></div>
     }
   </div>
 } @else if (failed()) {
@@ -18,46 +23,47 @@
     </div>
   </div>
 } @else if (data(); as dashboard) {
-  <!-- Números soltos: cartão com o valor, não gráfico. -->
-  <div class="cp-grid cp-grid-stats">
-    <cp-stat-tile
-      label="Ordens em aberto"
-      [value]="dashboard.totals.openWorkOrders"
-      icon="build"
-      hint="Ainda na oficina"
-      link="/ordens"
-    />
-    <cp-stat-tile label="Clientes" [value]="dashboard.totals.customers" icon="people" link="/clientes" />
-    <cp-stat-tile label="Veículos" [value]="dashboard.totals.vehicles" icon="two_wheeler" link="/veiculos" />
-    <cp-stat-tile label="Equipe" [value]="dashboard.totals.employees" icon="badge" link="/equipe" />
-    <cp-stat-tile
-      label="Peças em falta"
-      [value]="dashboard.totals.lowStockParts"
-      icon="inventory_2"
-      hint="No mínimo ou abaixo"
-      [alert]="dashboard.totals.lowStockParts > 0"
-      link="/pecas"
-      [queryParams]="{ lowStock: true }"
-    />
-  </div>
+  <!-- Faixa de instrumentos: conta-giros de faturamento + LEDs das etapas -->
+  <div class="hero-cluster" [class.single]="dashboard.monthRevenue === null || dashboard.monthRevenue === undefined">
+    @if (dashboard.monthRevenue !== null && dashboard.monthRevenue !== undefined) {
+      <section class="cp-card panel gauge-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="section-title">Faturamento do mês</h2>
+            <p class="section-hint">Soma das ordens já entregues desde o dia 1º.</p>
+          </div>
+          <a class="panel-link" routerLink="/financeiro">Financeiro →</a>
+        </div>
 
-  <div class="cp-grid cp-grid-2" style="margin-top: 16px">
+        <cp-revenue-gauge [value]="dashboard.monthRevenue" />
+      </section>
+    }
+
     <section class="cp-card panel">
-      <h2 class="section-title">Ordens na oficina</h2>
-      <p class="section-hint">O que está em andamento agora — clique em uma etapa para ver as ordens.</p>
+      <div class="panel-head">
+        <div>
+          <h2 class="section-title">Ordens na oficina</h2>
+          <p class="section-hint">Clique em uma etapa para filtrar a fila.</p>
+        </div>
+        <a class="panel-link" routerLink="/ordens">Ver todas →</a>
+      </div>
 
       @if (hasAnyOrder()) {
-        <cp-bar-list [items]="statusBars()" caption="Ordens de serviço em aberto por etapa" />
+        <cp-bar-list
+          variant="led"
+          [items]="statusBars()"
+          caption="Ordens de serviço em aberto por etapa"
+        />
 
         <p class="closed-summary">
           Já encerradas:
           <a routerLink="/ordens" [queryParams]="{ status: 'DELIVERED' }" class="summary-link">
             <strong>{{ closedSummary().delivered }}</strong> entregues
           </a>
-          e
+          ·
           <a routerLink="/ordens" [queryParams]="{ status: 'CANCELED' }" class="summary-link">
             <strong>{{ closedSummary().canceled }}</strong> canceladas
-          </a>.
+          </a>
         </p>
       } @else {
         <cp-empty-state
@@ -67,72 +73,54 @@
         />
       }
     </section>
-
-    <section class="cp-card panel">
-      @if (dashboard.monthRevenue !== null && dashboard.monthRevenue !== undefined) {
-        <h2 class="section-title">Faturamento do mês</h2>
-        <p class="section-hint">Soma das ordens entregues desde o dia 1º.</p>
-
-        <div class="revenue">
-          <strong class="revenue-value">{{ dashboard.monthRevenue | currency: 'BRL' }}</strong>
-          <span class="revenue-label">Considera apenas ordens já entregues.</span>
-        </div>
-      }
-
-      <h2 class="section-title" [style.margin-top]="dashboard.monthRevenue != null ? '28px' : '0'">
-        Serviços mais executados
-      </h2>
-      @if (topServiceBars().length) {
-        <cp-bar-list [items]="topServiceBars()" caption="Serviços mais executados" />
-      } @else {
-        <p class="section-hint" style="margin: 0">Ainda não há serviços executados para ranquear.</p>
-      }
-    </section>
   </div>
 
-  <div class="cp-grid cp-grid-2" style="margin-top: 16px">
-    <section class="cp-card panel">
-      <h2 class="section-title">Entregas próximas</h2>
-      <p class="section-hint">Previstas para os próximos 7 dias e ainda não entregues.</p>
+  <!-- Indicadores numéricos clicáveis -->
+  <div class="cp-grid cp-grid-stats" style="margin-top: 14px">
+    <cp-stat-tile
+      label="Em aberto"
+      [value]="dashboard.totals.openWorkOrders"
+      icon="wrench"
+      hint="Ainda na oficina"
+      link="/ordens"
+    />
+    <cp-stat-tile label="Clientes" [value]="dashboard.totals.customers" icon="helmet" link="/clientes" />
+    <cp-stat-tile label="Motos" [value]="dashboard.totals.vehicles" icon="moto" link="/veiculos" />
+    <cp-stat-tile label="Equipe" [value]="dashboard.totals.employees" icon="team" link="/equipe" />
+    <cp-stat-tile
+      label="Peças em falta"
+      [value]="dashboard.totals.lowStockParts"
+      icon="alert"
+      hint="No mínimo ou abaixo"
+      [alert]="dashboard.totals.lowStockParts > 0"
+      link="/pecas"
+      [queryParams]="{ lowStock: true }"
+    />
+  </div>
 
-      @if (dashboard.upcomingDeliveries.length) {
-        <div class="order-list">
-          @for (order of dashboard.upcomingDeliveries; track order.id) {
-            <a class="order-row" [routerLink]="['/ordens', order.id]">
-              <div class="order-main">
-                <span class="order-title">OS #{{ order.number }} · {{ order.vehiclePlate }}</span>
-                <span class="order-meta">{{ order.customerName }} · {{ order.vehicleDescription }}</span>
-              </div>
-              <div class="order-side">
-                <cp-status-badge [label]="order.statusLabel" [tone]="toneOf(order.status)" />
-                <span class="order-date">
-                  {{ order.estimatedDeliveryDate | date: 'dd/MM' }}
-                </span>
-              </div>
-            </a>
-          }
+  <!-- Bancada operacional: últimas ordens + entregas + serviços -->
+  <div class="bench-grid" style="margin-top: 14px">
+    <section class="cp-card panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="section-title">Na oficina agora</h2>
+          <p class="section-hint">Últimas ordens movimentadas, com placa Mercosul.</p>
         </div>
-      } @else {
-        <cp-empty-state
-          icon="event_available"
-          title="Nada com entrega marcada"
-          description="Ordens com data de entrega prevista aparecem aqui quando a data se aproxima."
-        />
-      }
-    </section>
-
-    <section class="cp-card panel">
-      <h2 class="section-title">Últimas ordens</h2>
-      <p class="section-hint">As mais recentes, independente da etapa.</p>
+        <a class="panel-link" routerLink="/ordens">Abrir fila →</a>
+      </div>
 
       @if (dashboard.recentOrders.length) {
         <div class="order-list">
           @for (order of dashboard.recentOrders; track order.id) {
             <a class="order-row" [routerLink]="['/ordens', order.id]">
+              <cp-plate [plate]="order.vehiclePlate" size="sm" />
               <div class="order-main">
-                <span class="order-title">OS #{{ order.number }} · {{ order.vehiclePlate }}</span>
+                <span class="order-title">
+                  <span class="os-num">#{{ order.number }}</span>
+                  {{ order.vehicleDescription }}
+                </span>
                 <span class="order-meta">
-                  {{ order.customerName }} · aberta em {{ order.openedAt | date: 'dd/MM/yyyy' }}
+                  {{ order.customerName }} · aberta em {{ order.openedAt | date: 'dd/MM' }}
                 </span>
               </div>
               <div class="order-side">
@@ -152,5 +140,53 @@
         />
       }
     </section>
+
+    <div class="side-stack">
+      <section class="cp-card panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="section-title">Entregas próximas</h2>
+            <p class="section-hint">Previstas para os próximos 7 dias.</p>
+          </div>
+        </div>
+
+        @if (dashboard.upcomingDeliveries.length) {
+          <div class="order-list">
+            @for (order of dashboard.upcomingDeliveries; track order.id) {
+              <a class="order-row" [routerLink]="['/ordens', order.id]">
+                <cp-plate [plate]="order.vehiclePlate" size="sm" />
+                <div class="order-main">
+                  <span class="order-title">
+                    <span class="os-num">#{{ order.number }}</span>
+                    {{ order.vehicleDescription }}
+                  </span>
+                  <span class="order-meta">{{ order.customerName }}</span>
+                </div>
+                <div class="order-side">
+                  <cp-status-badge [label]="order.statusLabel" [tone]="toneOf(order.status)" />
+                  <span class="order-date">{{ order.estimatedDeliveryDate | date: 'dd/MM' }}</span>
+                </div>
+              </a>
+            }
+          </div>
+        } @else {
+          <cp-empty-state
+            icon="event_available"
+            title="Nada com entrega marcada"
+            description="Ordens com data de entrega prevista aparecem aqui quando a data se aproxima."
+          />
+        }
+      </section>
+
+      <section class="cp-card panel">
+        <h2 class="section-title">Serviços mais executados</h2>
+        <p class="section-hint">Ranking recente da bancada.</p>
+        @if (topServiceBars().length) {
+          <cp-bar-list [items]="topServiceBars()" caption="Serviços mais executados" />
+        } @else {
+          <p class="section-hint" style="margin: 0">Ainda não há serviços executados para ranquear.</p>
+        }
+      </section>
+    </div>
   </div>
 }

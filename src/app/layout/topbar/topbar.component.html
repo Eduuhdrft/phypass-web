@@ -8,9 +8,11 @@
     <mat-icon aria-hidden="true">menu</mat-icon>
   </button>
 
+  <span class="top-brand">PhyPass</span>
+
   <!--
-    Só aparece para quem tem vínculo com mais de uma oficina. Com uma só, o
-    seletor seria um controle inerte sugerindo que há algo a escolher.
+    Só abre seletor para quem tem vínculo com mais de uma oficina; com uma só,
+    mostra apenas o crachá da oficina em que o usuário está operando.
   -->
   @if (canSwitch()) {
     <button
@@ -53,6 +55,8 @@
         <span>Cadastrar nova oficina</span>
       </a>
     </mat-menu>
+  } @else if (workshopName()) {
+    <span class="oficina-chip" [title]="workshopName()!">{{ workshopName() }}</span>
   }
 
   <span class="spacer"></span>

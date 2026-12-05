@@ -8,21 +8,20 @@ import { DashboardApi } from '../../core/api/dashboard.api';
 import { AuthService } from '../../core/auth/auth.service';
 import { RealtimeService } from '../../core/realtime/realtime.service';
 import { DashboardResponse } from '../../core/models/dashboard.model';
-import { WORK_ORDER_STATUS_TONES, isFinalStatus } from '../../core/models/enums.model';
+import { WORK_ORDER_STATUS_TONES, WorkOrderStatus, isFinalStatus } from '../../core/models/enums.model';
 import { BarListComponent, BarListItem } from '../../shared/components/bar-list/bar-list.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { PlateComponent } from '../../shared/components/plate/plate.component';
+import { RevenueGaugeComponent } from '../../shared/components/revenue-gauge/revenue-gauge.component';
 import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { StatTileComponent } from '../../shared/components/stat-tile/stat-tile.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
 
 /**
- * Visão geral da oficina.
- *
- * Traz tudo em uma chamada só. As decisões de forma seguem o que cada dado pede:
- * número solto vira cartão, não gráfico; a distribuição das ordens vira barra
- * horizontal em uma cor só, com o que já saiu da oficina em cinza; e o que é
- * lista continua lista.
+ * Painel operacional da oficina: mostrador de faturamento (conta-giros),
+ * barras LED por etapa de OS e fila de motos com placa Mercosul.
  */
 @Component({
   selector: 'cp-dashboard-page',
@@ -36,6 +35,9 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
     StatTileComponent,
     StatusBadgeComponent,
     BarListComponent,
+    RevenueGaugeComponent,
+    PlateComponent,
+    IconComponent,
     EmptyStateComponent,
     SkeletonComponent,
   ],
@@ -53,17 +55,12 @@ export class DashboardPage {
 
   protected readonly firstName = computed(() => this.auth.user()?.firstName ?? '');
 
-  /**
-   * Ordens por etapa, na sequência do fluxo, contando só o que ainda está na
-   * oficina.
-   *
-   * Entregues e canceladas ficam de fora do gráfico de propósito: são totais
-   * acumulados desde sempre, enquanto as demais etapas são uma fotografia de
-   * agora. Misturar as duas coisas em uma escala só faz a barra de "entregue"
-   * engolir todo o resto — com 87 entregas, uma etapa com 4 ordens vira um traço
-   * invisível, e a comparação que interessa se perde. Os totais fechados
-   * aparecem como texto logo abaixo.
-   */
+  protected readonly todayLabel = new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date());
+
   protected readonly statusBars = computed<BarListItem[]>(
     () =>
       this.data()
@@ -71,12 +68,12 @@ export class DashboardPage {
         .map((entry) => ({
           label: entry.label,
           value: entry.count,
+          tone: this.ledToneOf(entry.status),
           link: '/ordens',
           queryParams: { status: entry.status },
         })) ?? [],
   );
 
-  /** Totais acumulados de ordens já encerradas, exibidos como texto. */
   protected readonly closedSummary = computed(() => {
     const entries = this.data()?.ordersByStatus ?? [];
     const find = (status: string) => entries.find((entry) => entry.status === status)?.count ?? 0;
@@ -98,9 +95,6 @@ export class DashboardPage {
   constructor() {
     this.load();
 
-    // O painel fica aberto no balcão o dia inteiro. Recarregar ao receber um
-    // aviso mantém os números condizentes com o que está acontecendo na
-    // oficina, sem ninguém precisar apertar F5.
     this.realtime.events.pipe(takeUntilDestroyed()).subscribe((evento) => {
       if (evento.type === 'WORK_ORDER_CHANGED' || evento.type === 'QUOTE_DECIDED') {
         this.load({ silencioso: true });
@@ -109,8 +103,6 @@ export class DashboardPage {
   }
 
   protected load(opcoes: { silencioso?: boolean } = {}): void {
-    // Atualização vinda de aviso não mostra esqueleto: a tela pisca inteira
-    // e a pessoa perde o que estava lendo.
     if (!opcoes.silencioso) {
       this.loading.set(true);
     }
@@ -128,7 +120,17 @@ export class DashboardPage {
     });
   }
 
-  protected toneOf(status: DashboardResponse['recentOrders'][number]['status']) {
+  protected toneOf(status: WorkOrderStatus) {
     return WORK_ORDER_STATUS_TONES[status];
+  }
+
+  private ledToneOf(status: WorkOrderStatus): BarListItem['tone'] {
+    if (status === 'FINISHED') {
+      return 'green';
+    }
+    if (status === 'WAITING_DIAGNOSIS' || status === 'WAITING_APPROVAL' || status === 'WAITING_PARTS') {
+      return 'amber';
+    }
+    return 'primary';
   }
 }
