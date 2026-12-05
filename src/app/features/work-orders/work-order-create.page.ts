@@ -67,10 +67,14 @@ export class WorkOrderCreatePage {
 
     this.form.controls.customerId.valueChanges.subscribe((value) => {
       this.customerId.set(value);
-      // Trocar de cliente invalida o carro escolhido: senão a ordem sairia com
-      // o veículo de outra pessoa.
       this.form.controls.vehicleId.setValue(null);
     });
+  }
+
+  protected onVehicleSelected(vehicle: { mileage: number | null } | null): void {
+    if (vehicle && vehicle.mileage != null && this.form.controls.mileage.value === null) {
+      this.form.controls.mileage.setValue(vehicle.mileage);
+    }
   }
 
   protected submit(): void {

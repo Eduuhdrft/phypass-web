@@ -1,4 +1,4 @@
-<cp-page-header title="Abrir ordem de serviço" subtitle="O carro entrou na oficina. Serviços e peças você adiciona depois.">
+<cp-page-header title="Abrir ordem de serviço" subtitle="O veículo entrou na oficina. Serviços e peças você adiciona depois.">
   <a routerLink="/ordens" class="cp-btn cp-btn-ghost">Voltar</a>
 </cp-page-header>
 
@@ -13,23 +13,27 @@
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <h2 class="form-section-title">Veículo</h2>
     <p class="form-section-hint">
-      Escolha o cliente primeiro para a busca mostrar só os carros dele.
+      Escolha o cliente primeiro para listar os veículos dele automaticamente.
     </p>
 
     <div class="cp-form-grid">
       <div class="cp-field">
         <label class="cp-label" for="customer">Cliente</label>
         <cp-customer-picker formControlName="customerId" />
-        <span class="field-hint">Opcional. Serve para estreitar a busca do veículo.</span>
+        <span class="field-hint">Opcional. Ao escolher o cliente, os veículos aparecem ao lado.</span>
       </div>
 
       <div class="cp-field">
         <label class="cp-label" for="vehicle">Veículo</label>
-        <cp-vehicle-picker formControlName="vehicleId" [customerId]="customerId()" />
+        <cp-vehicle-picker
+          formControlName="vehicleId"
+          [customerId]="customerId()"
+          (vehicleSelected)="onVehicleSelected($event)"
+        />
         @if (form.controls.vehicleId.touched && form.controls.vehicleId.invalid) {
           <span class="cp-error-msg">Escolha um veículo da lista.</span>
         } @else {
-          <span class="field-hint">A ordem se liga ao carro, e por ele ao dono.</span>
+          <span class="field-hint">A ordem se liga ao veículo, e por ele ao dono.</span>
         }
       </div>
     </div>

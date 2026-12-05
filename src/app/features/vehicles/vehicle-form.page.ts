@@ -2,11 +2,13 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
-import { VehicleApi } from '../../core/api/vehicle.api';
+import { VehicleApi, VehiclePhotoResponse } from '../../core/api/vehicle.api';
 import { apiErrorMessage, apiFieldErrors } from '../../core/http/api-error.util';
 import { FUEL_TYPE_LABELS, FuelType } from '../../core/models/enums.model';
 import { SnackbarService } from '../../core/services/snackbar.service';
+import { compressImageToDataUri } from '../../core/utils/image-compress.util';
 import { CustomerPickerComponent } from '../../shared/components/customer-picker/customer-picker.component';
 import { FipePickerComponent, FipeSelection } from '../../shared/components/fipe-picker/fipe-picker.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
@@ -66,7 +68,9 @@ export class VehicleFormPage {
 
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
+  protected readonly uploadingPhoto = signal(false);
   protected readonly errorMessage = signal('');
+  protected readonly photos = signal<{ id?: string; imageUrl: string; cover: boolean }[]>([]);
 
   protected readonly isEdit = computed(() => !!this.id());
   protected readonly title = computed(() => (this.isEdit() ? 'Editar veículo' : 'Novo veículo'));
@@ -94,13 +98,6 @@ export class VehicleFormPage {
     });
   }
 
-  /**
-   * Aplica a escolha da FIPE ao formulário.
-   *
-   * O modelo da FIPE já vem com a versão embutida — "ARGO DRIVE 1.3 8V Flex" é
-   * um valor único, ela não separa os dois. O ano de fabricação não é tocado:
-   * a FIPE informa o ano do modelo, e os dois costumam diferir.
-   */
   protected aplicarFipe(escolha: FipeSelection): void {
     this.escolhaFipe.set(escolha);
 
@@ -112,8 +109,6 @@ export class VehicleFormPage {
       fipeCode: escolha.fipeCode ?? '',
     });
 
-    // Só preenche o combustível se a FIPE usou um termo que conhecemos; chutar
-    // o mais parecido gravaria um dado errado com cara de certo.
     if (escolha.fuelType) {
       this.form.patchValue({ fuelType: escolha.fuelType as FuelType });
     }
@@ -152,12 +147,91 @@ export class VehicleFormPage {
           notes: vehicle.notes ?? '',
         });
         this.loading.set(false);
+        this.api.listPhotos(id).subscribe({
+          next: (list: VehiclePhotoResponse[]) => this.photos.set(list),
+          error: () => this.photos.set([]),
+        });
       },
       error: (error: unknown) => {
         this.loading.set(false);
         this.errorMessage.set(apiErrorMessage(error));
       },
     });
+  }
+
+  protected async onPhotoFilesSelected(event: Event): Promise<void> {
+    const inputEl = event.target as HTMLInputElement;
+    const files = Array.from(inputEl.files ?? []);
+    inputEl.value = '';
+    if (!files.length) return;
+
+    const remaining = 8 - this.photos().length;
+    if (remaining <= 0) {
+      this.snackbar.error('Limite máximo de 8 fotos por veículo.');
+      return;
+    }
+
+    this.uploadingPhoto.set(true);
+    try {
+      for (const file of files.slice(0, remaining)) {
+        const dataUri = await compressImageToDataUri(file);
+        const vehicleId = this.id();
+        const isFirst = this.photos().length === 0;
+        if (vehicleId) {
+          const saved = await firstValueFrom(this.api.addPhoto(vehicleId, dataUri, isFirst));
+          this.photos.update((prev) => [...prev, saved]);
+        } else {
+          this.photos.update((prev) => [...prev, { imageUrl: dataUri, cover: isFirst }]);
+        }
+      }
+    } catch (err) {
+      this.snackbar.error(apiErrorMessage(err));
+    } finally {
+      this.uploadingPhoto.set(false);
+    }
+  }
+
+  protected setAsCover(index: number): void {
+    const target = this.photos()[index];
+    if (!target) return;
+    const vehicleId = this.id();
+    if (vehicleId && target.id) {
+      this.api.setCoverPhoto(vehicleId, target.id).subscribe({
+        next: () => {
+          this.photos.update((prev) =>
+            prev.map((p, idx) => ({ ...p, cover: idx === index })),
+          );
+          this.snackbar.success('Foto de capa atualizada.');
+        },
+        error: (err) => this.snackbar.error(apiErrorMessage(err)),
+      });
+    } else {
+      this.photos.update((prev) => prev.map((p, idx) => ({ ...p, cover: idx === index })));
+    }
+  }
+
+  protected removePhoto(index: number): void {
+    const target = this.photos()[index];
+    if (!target) return;
+    const vehicleId = this.id();
+    if (vehicleId && target.id) {
+      this.api.deletePhoto(vehicleId, target.id).subscribe({
+        next: () => {
+          this.api.listPhotos(vehicleId).subscribe({
+            next: (list) => this.photos.set(list),
+          });
+        },
+        error: (err) => this.snackbar.error(apiErrorMessage(err)),
+      });
+    } else {
+      this.photos.update((prev) => {
+        const next = prev.filter((_, idx) => idx !== index);
+        if (next.length > 0 && !next.some((p) => p.cover)) {
+          next[0] = { ...next[0], cover: true };
+        }
+        return next;
+      });
+    }
   }
 
   protected submit(): void {
@@ -172,7 +246,6 @@ export class VehicleFormPage {
     const value = this.form.getRawValue();
     const body = {
       customerId: value.customerId,
-      // A placa é guardada em caixa alta e sem separador.
       plate: value.plate.replace(/[^A-Za-z0-9]/g, '').toUpperCase(),
       brand: value.brand.trim(),
       model: value.model.trim(),
@@ -192,7 +265,16 @@ export class VehicleFormPage {
     const request = id ? this.api.update(id, body) : this.api.create(body);
 
     request.subscribe({
-      next: () => {
+      next: async (savedVehicle) => {
+        if (!id && this.photos().length > 0) {
+          for (const photo of this.photos()) {
+            try {
+              await firstValueFrom(this.api.addPhoto(savedVehicle.id, photo.imageUrl, photo.cover));
+            } catch {
+              // Continua salvando as demais fotos caso uma falhe
+            }
+          }
+        }
         this.snackbar.success(id ? 'Veículo atualizado.' : 'Veículo cadastrado.');
         void this.router.navigate(['/veiculos']);
       },

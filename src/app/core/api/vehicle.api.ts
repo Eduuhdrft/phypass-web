@@ -54,4 +54,28 @@ export class VehicleApi {
   removeHistoryRecord(id: string, recordId: string): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}/history/${recordId}`);
   }
+
+  listPhotos(id: string): Observable<VehiclePhotoResponse[]> {
+    return this.http.get<VehiclePhotoResponse[]>(`${this.url}/${id}/photos`);
+  }
+
+  addPhoto(id: string, imageDataUri: string, cover = false): Observable<VehiclePhotoResponse> {
+    return this.http.post<VehiclePhotoResponse>(`${this.url}/${id}/photos`, { imageDataUri, cover });
+  }
+
+  setCoverPhoto(id: string, photoId: string): Observable<VehiclePhotoResponse> {
+    return this.http.patch<VehiclePhotoResponse>(`${this.url}/${id}/photos/${photoId}/cover`, {});
+  }
+
+  deletePhoto(id: string, photoId: string): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}/photos/${photoId}`);
+  }
+}
+
+export interface VehiclePhotoResponse {
+  id: string;
+  imageUrl: string;
+  cover: boolean;
+  sortOrder: number;
+  createdAt: string;
 }
