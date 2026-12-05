@@ -102,7 +102,7 @@ export const routes: Routes = [
       },
       {
         path: 'criar-conta',
-        title: 'Cadastrar oficina · PhyPass',
+        title: 'Adquirir o PhyPass · PhyPass',
         loadComponent: () =>
           import('./features/auth/register/register.page').then((m) => m.RegisterPage),
       },

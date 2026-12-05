@@ -1,104 +1,63 @@
-<h1 class="auth-title">Cadastre sua oficina</h1>
-<p class="auth-subtitle">Leva menos de um minuto. Você já entra como proprietário.</p>
+<h1 class="auth-title">Adquira o PhyPass</h1>
+<p class="auth-subtitle">
+  O acesso é liberado sob medida para cada oficina, já configurado com seu nome, logo e suporte direto.
+</p>
 
-@if (errorMessage()) {
-  <div class="auth-alert" role="alert">
-    <mat-icon aria-hidden="true">error_outline</mat-icon>
-    <span>{{ errorMessage() }}</span>
-  </div>
-}
+<div style="display: flex; flex-direction: column; gap: 12px;">
+  <a
+    [href]="whatsappUrl"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="cp-btn cp-btn-primary cp-btn-block"
+  >
+    <mat-icon aria-hidden="true">chat</mat-icon>
+    Falar no WhatsApp · {{ phoneDisplay }}
+  </a>
 
-<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-  <p class="auth-section-title">A oficina</p>
+  <a
+    [href]="'mailto:' + email + '?subject=' + 'Interesse%20no%20PhyPass%20ERP'"
+    class="cp-btn cp-btn-secondary cp-btn-block"
+  >
+    <mat-icon aria-hidden="true">mail</mat-icon>
+    Enviar e-mail · {{ email }}
+  </a>
 
-  <div class="cp-field">
-    <label class="cp-label" for="tradeName">Nome fantasia</label>
-    <input id="tradeName" type="text" class="cp-input" formControlName="tradeName"
-           placeholder="Auto Center Silva"
-           [class.error]="form.controls.tradeName.touched && form.controls.tradeName.invalid" />
-    @if (form.controls.tradeName.touched && form.controls.tradeName.invalid) {
-      <span class="cp-error-msg">Informe o nome da oficina.</span>
-    }
-  </div>
-
-  <div class="cp-field">
-    <label class="cp-label" for="cnpj">CNPJ</label>
-    <input id="cnpj" type="text" inputmode="numeric" class="cp-input" formControlName="cnpj"
-           placeholder="Somente números" maxlength="14"
-           [class.error]="form.controls.cnpj.touched && form.controls.cnpj.invalid" />
-    @if (form.controls.cnpj.touched && form.controls.cnpj.invalid) {
-      <span class="cp-error-msg">O CNPJ deve ter 14 dígitos, sem pontuação.</span>
-    }
-  </div>
-
-  <div class="cp-field">
-    <label class="cp-label" for="workshopPhone">Telefone da oficina <span class="auth-hint">(opcional)</span></label>
-    <input id="workshopPhone" type="tel" class="cp-input" formControlName="workshopPhone" />
-  </div>
-
-  <p class="auth-section-title">Você</p>
-
-  <div class="cp-field">
-    <label class="cp-label" for="firstName">Nome</label>
-    <input id="firstName" type="text" class="cp-input" formControlName="firstName" autocomplete="given-name"
-           [class.error]="form.controls.firstName.touched && form.controls.firstName.invalid" />
-    @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
-      <span class="cp-error-msg">Informe seu nome.</span>
-    }
+  <div
+    style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;"
+  >
+    <button
+      type="button"
+      class="cp-btn cp-btn-ghost"
+      (click)="copy('phone', '11982391515')"
+      style="border: 1px solid var(--cp-border);"
+    >
+      <mat-icon aria-hidden="true">content_copy</mat-icon>
+      {{ copied() === 'phone' ? 'Número copiado' : 'Copiar WhatsApp' }}
+    </button>
+    <button
+      type="button"
+      class="cp-btn cp-btn-ghost"
+      (click)="copy('email', email)"
+      style="border: 1px solid var(--cp-border);"
+    >
+      <mat-icon aria-hidden="true">content_copy</mat-icon>
+      {{ copied() === 'email' ? 'E-mail copiado' : 'Copiar e-mail' }}
+    </button>
   </div>
 
-  <div class="cp-field">
-    <label class="cp-label" for="lastName">Sobrenome <span class="auth-hint">(opcional)</span></label>
-    <input id="lastName" type="text" class="cp-input" formControlName="lastName" autocomplete="family-name" />
-  </div>
-
-  <div class="cp-field">
-    <label class="cp-label" for="registerEmail">E-mail</label>
-    <input id="registerEmail" type="email" class="cp-input" formControlName="email" autocomplete="username"
-           [class.error]="form.controls.email.touched && form.controls.email.invalid" />
-    @if (form.controls.email.touched && form.controls.email.invalid) {
-      <span class="cp-error-msg">Informe um e-mail válido.</span>
-    }
-  </div>
-
-  <div class="cp-field">
-    <label class="cp-label" for="registerPassword">Senha</label>
-    <div class="input-with-action">
-      <input id="registerPassword" [type]="showPassword() ? 'text' : 'password'" class="cp-input"
-             formControlName="password" autocomplete="new-password"
-             [class.error]="form.controls.password.touched && form.controls.password.invalid" />
-      <button type="button" class="input-action" (click)="showPassword.set(!showPassword())"
-              [attr.aria-label]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'">
-        <mat-icon aria-hidden="true">{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
-      </button>
-    </div>
-    @if (form.controls.password.touched && form.controls.password.invalid) {
-      <span class="cp-error-msg">Use ao menos 8 caracteres, com letras e números.</span>
-    } @else {
-      <span class="auth-hint">Mínimo de 8 caracteres, com pelo menos uma letra e um número.</span>
-    }
-  </div>
-
-  <div class="cp-field">
-    <label class="cp-label" for="passwordConfirmation">Repita a senha</label>
-    <input id="passwordConfirmation" [type]="showPassword() ? 'text' : 'password'" class="cp-input"
-           formControlName="passwordConfirmation" autocomplete="new-password"
-           [class.error]="form.controls.passwordConfirmation.touched && form.hasError('passwordMismatch')" />
-    @if (form.controls.passwordConfirmation.touched && form.hasError('passwordMismatch')) {
-      <span class="cp-error-msg">As senhas não coincidem.</span>
-    }
-  </div>
-
-  <button type="submit" class="cp-btn cp-btn-primary cp-btn-block" [disabled]="loading()">
-    {{ loading() ? 'Cadastrando...' : 'Criar conta' }}
-  </button>
-</form>
-
-@if (loading()) {
-  <cp-loading [overlay]="true" message="Cadastrando sua oficina..." />
-}
+  <a
+    [href]="landingUrl"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="cp-btn cp-btn-ghost cp-btn-block"
+    style="margin-top: 4px;"
+  >
+    <mat-icon aria-hidden="true">open_in_new</mat-icon>
+    Ver apresentação completa do sistema
+  </a>
+</div>
 
 <p class="auth-footer">
-  Já tem conta?
-  <a routerLink="/entrar" class="auth-link">Entrar</a>
+  Sua oficina já está ativa?
+  <a routerLink="/entrar" class="auth-link">Voltar para o login</a>
 </p>
