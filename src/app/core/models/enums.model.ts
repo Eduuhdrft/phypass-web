@@ -100,6 +100,25 @@ export const WORK_ORDER_STATUS_FLOW: WorkOrderStatus[] = [
   'CANCELED',
 ];
 
+/** Etapas ativas na oficina (excluindo estados finais Entregue/Cancelada). */
+export const ACTIVE_WORK_ORDER_STATUSES: WorkOrderStatus[] = WORK_ORDER_STATUS_FLOW.filter(
+  (status) => status !== 'DELIVERED' && status !== 'CANCELED',
+);
+
+/** Transições permitidas por etapa, espelhando WorkOrderStatus.java no backend. */
+export const ALLOWED_NEXT_WORK_ORDER_STATUSES: Record<WorkOrderStatus, WorkOrderStatus[]> = {
+  OPEN: ['WAITING_DIAGNOSIS', 'IN_DIAGNOSIS', 'WAITING_APPROVAL', 'IN_PROGRESS', 'CANCELED'],
+  WAITING_DIAGNOSIS: ['IN_DIAGNOSIS', 'OPEN', 'CANCELED'],
+  IN_DIAGNOSIS: ['WAITING_APPROVAL', 'IN_PROGRESS', 'OPEN', 'CANCELED'],
+  WAITING_APPROVAL: ['APPROVED', 'OPEN', 'CANCELED'],
+  APPROVED: ['IN_PROGRESS', 'WAITING_PARTS', 'CANCELED'],
+  IN_PROGRESS: ['WAITING_PARTS', 'FINISHED', 'CANCELED'],
+  WAITING_PARTS: ['IN_PROGRESS', 'FINISHED', 'CANCELED'],
+  FINISHED: ['DELIVERED', 'IN_PROGRESS', 'CANCELED'],
+  DELIVERED: [],
+  CANCELED: [],
+};
+
 /** Estados finais: a ordem não se move mais a partir deles. */
 export const FINAL_WORK_ORDER_STATUSES: WorkOrderStatus[] = ['DELIVERED', 'CANCELED'];
 
