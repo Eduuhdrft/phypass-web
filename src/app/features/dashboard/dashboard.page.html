@@ -42,8 +42,8 @@
     <section class="cp-card panel">
       <div class="panel-head">
         <div>
-          <h2 class="section-title">Ordens na oficina</h2>
-          <p class="section-hint">Clique em uma etapa para filtrar a fila.</p>
+          <h2 class="section-title">No pátio hoje</h2>
+          <p class="section-hint">Foto ao vivo das ordens ativas agora — sai ao entregar ou cancelar. Clique para filtrar.</p>
         </div>
         <a class="panel-link" routerLink="/ordens">Ver todas →</a>
       </div>
@@ -52,11 +52,11 @@
         <cp-bar-list
           variant="led"
           [items]="statusBars()"
-          caption="Ordens de serviço em aberto por etapa"
+          caption="Ordens de serviço ativas no pátio hoje por etapa"
         />
 
         <p class="closed-summary">
-          Já encerradas:
+          Histórico encerrado (total):
           <a routerLink="/ordens" [queryParams]="{ status: 'DELIVERED' }" class="summary-link">
             <strong>{{ closedSummary().delivered }}</strong> entregues
           </a>
