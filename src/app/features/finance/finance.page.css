@@ -26,12 +26,14 @@
 
 .modo-opcao {
   min-width: 74px;
-  padding: 8px 14px;
+  padding: 7px 14px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--cp-text-secondary);
-  font-size: 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   transition: background var(--cp-transition), color var(--cp-transition);
 }
@@ -97,11 +99,10 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 20px;
+  padding: 18px 20px;
   background: var(--cp-bg-card);
   border: 1px solid var(--cp-border);
   border-radius: var(--cp-radius);
-  box-shadow: var(--cp-shadow);
 }
 
 /* O líquido é o número que a pessoa veio ver: ganha a borda de destaque. */
@@ -117,14 +118,17 @@
 }
 
 .cartao-rotulo {
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--cp-text-secondary);
 }
 
 .cartao-icone {
-  font-size: 20px;
-  width: 20px;
-  height: 20px;
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
   color: var(--cp-text-muted);
   flex: 0 0 auto;
 }
@@ -140,9 +144,11 @@
 }
 
 .cartao-valor {
-  font-size: 26px;
+  font-family: var(--cp-font-mono);
+  font-size: 25px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   color: var(--cp-text);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;

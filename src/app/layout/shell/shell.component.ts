@@ -1,6 +1,6 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterOutlet } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { RealtimeService } from '../../core/realtime/realtime.service';
@@ -8,7 +8,7 @@ import { SnackbarService } from '../../core/services/snackbar.service';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 import { TopbarComponent } from '../topbar/topbar.component';
 
-/** Moldura das telas autenticadas: navegação lateral, barra superior e conteúdo. */
+/** Moldura das telas autenticadas: navegação lateral, barra superior e atalhos. */
 @Component({
   selector: 'cp-shell',
   standalone: true,
@@ -20,20 +20,12 @@ export class ShellComponent {
   private readonly realtime = inject(RealtimeService);
   private readonly snackbar = inject(SnackbarService);
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   protected readonly sidebarOpen = signal(false);
+  protected readonly shortcutsOpen = signal(false);
 
   constructor() {
-    /*
-     * O aviso de estoque baixo mora no shell, e não numa tela.
-     *
-     * Ele precisa alcançar quem estiver em qualquer lugar do sistema: a peça
-     * acaba enquanto alguém monta uma ordem de serviço, não enquanto olha a
-     * tela de peças. Aqui é o único ponto por onde toda tela autenticada passa.
-     *
-     * Só a gerência é notificada: quem repõe estoque é quem compra, e alertar
-     * o mecânico sobre algo que ele não pode resolver vira ruído.
-     */
     this.realtime.events.pipe(takeUntilDestroyed()).subscribe((evento) => {
       if (evento.type !== 'LOW_STOCK' || !this.auth.hasAnyRole('OWNER', 'MANAGER')) {
         return;
@@ -53,9 +45,58 @@ export class ShellComponent {
     this.sidebarOpen.set(false);
   }
 
-  /** Esc fecha a gaveta: quem navega por teclado precisa de uma saída. */
-  @HostListener('document:keydown.escape')
-  protected onEscape(): void {
-    this.closeSidebar();
+  protected toggleShortcuts(): void {
+    this.shortcutsOpen.update((open) => !open);
+  }
+
+  protected closeShortcuts(): void {
+    this.shortcutsOpen.set(false);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      this.closeSidebar();
+      this.closeShortcuts();
+      return;
+    }
+
+    if (event.ctrlKey || event.metaKey || event.altKey || this.isTypingTarget(event.target)) {
+      return;
+    }
+
+    if (event.key === '/') {
+      const search = document.querySelector<HTMLInputElement>('main input[type="search"], main .cp-search-focus');
+      if (search) {
+        event.preventDefault();
+        search.focus();
+        search.select();
+      } else {
+        event.preventDefault();
+        void this.router.navigate(['/ordens']).then(() => {
+          setTimeout(() => document.querySelector<HTMLInputElement>('main input[type="search"]')?.focus(), 80);
+        });
+      }
+      return;
+    }
+
+    if (event.key === 'n' || event.key === 'N') {
+      event.preventDefault();
+      void this.router.navigate(['/ordens/nova']);
+      return;
+    }
+
+    if (event.key === '?') {
+      event.preventDefault();
+      this.toggleShortcuts();
+    }
+  }
+
+  private isTypingTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLElement)) {
+      return false;
+    }
+    const tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
   }
 }

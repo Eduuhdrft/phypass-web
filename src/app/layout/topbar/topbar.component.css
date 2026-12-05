@@ -229,4 +229,7 @@
   .oficina-nome {
     max-width: 110px;
   }
+  .shortcuts-btn {
+    display: none;
+  }
 }

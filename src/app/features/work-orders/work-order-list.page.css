@@ -1,8 +1,9 @@
 /* A OS é identificada pelo número: ele lidera a linha e alinha entre linhas. */
 .order-number {
-  font-weight: 600;
+  font-family: var(--cp-font-mono);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--cp-text);
+  color: var(--cp-primary);
 }
 
 .plate {

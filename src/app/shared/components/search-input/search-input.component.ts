@@ -26,6 +26,8 @@ import { MatIconModule } from '@angular/material/icon';
         <button type="button" class="clear" (click)="clear()" aria-label="Limpar busca">
           <mat-icon aria-hidden="true">close</mat-icon>
         </button>
+      } @else {
+        <kbd class="cp-kbd kbd-hint" aria-hidden="true">/</kbd>
       }
     </div>
   `,
@@ -76,6 +78,16 @@ import { MatIconModule } from '@angular/material/icon';
         font-size: 18px;
         width: 18px;
         height: 18px;
+      }
+      .kbd-hint {
+        position: absolute;
+        right: 12px;
+        pointer-events: none;
+      }
+      @media (max-width: 767px) {
+        .kbd-hint {
+          display: none;
+        }
       }
       /* O X nativo do type=search duplicaria o nosso botão. */
       input[type='search']::-webkit-search-cancel-button {

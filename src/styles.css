@@ -123,6 +123,32 @@ a:hover {
 .cp-btn-outline:hover:not(:disabled) {
   background: var(--cp-primary-light);
 }
+.cp-btn-secondary {
+  background: var(--cp-bg-card);
+  color: var(--cp-text);
+  border: 1px solid var(--cp-border);
+}
+.cp-btn-secondary:hover:not(:disabled) {
+  border-color: var(--cp-primary);
+  color: var(--cp-primary);
+  background: var(--cp-bg-hover);
+}
+.cp-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--cp-border);
+  border-radius: 4px;
+  background: var(--cp-bg);
+  color: var(--cp-text-muted);
+  font-family: var(--cp-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
 .cp-btn-danger {
   background: var(--cp-danger);
   color: #fff;

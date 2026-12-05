@@ -8,9 +8,40 @@
   }
 
   <div class="column">
-    <cp-topbar (toggleSidebar)="toggleSidebar()" />
+    <cp-topbar (toggleSidebar)="toggleSidebar()" (openShortcuts)="toggleShortcuts()" />
     <main id="conteudo" class="content animate-fade-in" tabindex="-1">
       <router-outlet />
     </main>
   </div>
 </div>
+
+@if (shortcutsOpen()) {
+  <div class="shortcuts-backdrop" (click)="closeShortcuts()" role="dialog" aria-modal="true" aria-label="Atalhos de teclado">
+    <div class="cp-card shortcuts-card" (click)="$event.stopPropagation()">
+      <div class="shortcuts-head">
+        <h2>Atalhos do teclado</h2>
+        <button type="button" class="shortcuts-close" (click)="closeShortcuts()" aria-label="Fechar">
+          ✕
+        </button>
+      </div>
+      <dl class="shortcuts-list">
+        <div>
+          <dt>Buscar na lista atual (ou abrir fila de OS)</dt>
+          <dd><kbd class="cp-kbd">/</kbd></dd>
+        </div>
+        <div>
+          <dt>Abrir nova ordem de serviço</dt>
+          <dd><kbd class="cp-kbd">N</kbd></dd>
+        </div>
+        <div>
+          <dt>Mostrar ou fechar estes atalhos</dt>
+          <dd><kbd class="cp-kbd">?</kbd></dd>
+        </div>
+        <div>
+          <dt>Fechar menu ou janela</dt>
+          <dd><kbd class="cp-kbd">Esc</kbd></dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+}

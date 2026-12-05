@@ -63,6 +63,16 @@
 
   <button
     type="button"
+    class="icon-btn shortcuts-btn"
+    (click)="openShortcuts.emit()"
+    title="Atalhos do teclado (?)"
+    aria-label="Atalhos do teclado"
+  >
+    <mat-icon aria-hidden="true">keyboard</mat-icon>
+  </button>
+
+  <button
+    type="button"
     class="icon-btn"
     (click)="theme.toggle()"
     [attr.aria-label]="theme.theme() === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'"

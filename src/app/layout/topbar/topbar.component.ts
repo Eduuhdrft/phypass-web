@@ -40,6 +40,7 @@ export class TopbarComponent {
   protected readonly theme = inject(ThemeService);
 
   readonly toggleSidebar = output<void>();
+  readonly openShortcuts = output<void>();
 
   protected readonly user = this.auth.user;
   protected readonly workshops = this.auth.workshops;

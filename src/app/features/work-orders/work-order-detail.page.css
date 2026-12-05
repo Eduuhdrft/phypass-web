@@ -178,6 +178,7 @@
 }
 .totals dd {
   margin: 0;
+  font-family: var(--cp-font-mono);
   color: var(--cp-text);
 }
 .totals .discount {
@@ -188,7 +189,7 @@
   padding-top: 12px;
   border-top: 1px solid var(--cp-border);
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* ===== orçamento ===== */

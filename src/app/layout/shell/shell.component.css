@@ -13,7 +13,7 @@
 
 .content {
   flex: 1;
-  padding: 24px;
+  padding: 20px 24px;
   /* min-width: 0 impede que uma tabela larga estoure a coluna. */
   min-width: 0;
 }
@@ -28,6 +28,72 @@
   z-index: 25;
 }
 
+.shortcuts-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.52);
+}
+
+.shortcuts-card {
+  width: 100%;
+  max-width: 400px;
+}
+
+.shortcuts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.shortcuts-head h2 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.shortcuts-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-sm);
+  background: transparent;
+  color: var(--cp-text-secondary);
+  cursor: pointer;
+}
+.shortcuts-close:hover {
+  background: var(--cp-bg-hover);
+  color: var(--cp-text);
+}
+
+.shortcuts-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.shortcuts-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--cp-border);
+}
+.shortcuts-list dt {
+  font-size: 13px;
+  color: var(--cp-text-secondary);
+}
+.shortcuts-list dd {
+  margin: 0;
+}
+
 @media (max-width: 1023px) {
   .column {
     margin-inline-start: 0;
@@ -36,6 +102,6 @@
 
 @media (max-width: 600px) {
   .content {
-    padding: 16px;
+    padding: 14px 16px;
   }
 }
