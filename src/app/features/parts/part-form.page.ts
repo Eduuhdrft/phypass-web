@@ -46,7 +46,9 @@ export class PartFormPage {
     code: [''],
     manufacturer: [''],
     partTypeId: [null as string | null],
+    compatibility: [''],
     costPrice: [null as number | null, [Validators.min(0)]],
+    marginPercent: [null as number | null, [Validators.min(0)]],
     salePrice: [null as number | null, [Validators.min(0)]],
     minimumStock: [0, [Validators.required, Validators.min(0)]],
     initialStock: [0, [Validators.min(0)]],
@@ -103,10 +105,12 @@ export class PartFormPage {
           code: part.code ?? '',
           manufacturer: part.manufacturer ?? '',
           partTypeId: part.partTypeId,
+          compatibility: part.compatibility ?? '',
           costPrice: part.costPrice,
           salePrice: part.salePrice,
           minimumStock: part.minimumStock,
         });
+        this.recalculateMarginFromPrices();
         this.imageUrl.set(part.imageUrl ?? null);
         this.currentStock.set(part.stockQuantity);
         this.loading.set(false);
@@ -116,6 +120,39 @@ export class PartFormPage {
         this.errorMessage.set(apiErrorMessage(error));
       },
     });
+  }
+
+  protected onCostChanged(): void {
+    const cost = toNumberOrNull(this.form.controls.costPrice.value);
+    const margin = toNumberOrNull(this.form.controls.marginPercent.value);
+    if (cost !== null && cost >= 0 && margin !== null && margin >= 0) {
+      const sale = Math.round(cost * (1 + margin / 100) * 100) / 100;
+      this.form.controls.salePrice.setValue(sale, { emitEvent: false });
+      return;
+    }
+    this.recalculateMarginFromPrices();
+  }
+
+  protected onMarginChanged(): void {
+    const cost = toNumberOrNull(this.form.controls.costPrice.value);
+    const margin = toNumberOrNull(this.form.controls.marginPercent.value);
+    if (cost !== null && cost >= 0 && margin !== null && margin >= 0) {
+      const sale = Math.round(cost * (1 + margin / 100) * 100) / 100;
+      this.form.controls.salePrice.setValue(sale, { emitEvent: false });
+    }
+  }
+
+  protected onSalePriceChanged(): void {
+    this.recalculateMarginFromPrices();
+  }
+
+  private recalculateMarginFromPrices(): void {
+    const cost = toNumberOrNull(this.form.controls.costPrice.value);
+    const sale = toNumberOrNull(this.form.controls.salePrice.value);
+    if (cost !== null && cost > 0 && sale !== null && sale >= 0) {
+      const margin = Math.round(((sale - cost) / cost) * 1000) / 10;
+      this.form.controls.marginPercent.setValue(margin >= 0 ? margin : 0, { emitEvent: false });
+    }
   }
 
   protected scanBarcode(): void {
@@ -167,6 +204,7 @@ export class PartFormPage {
       code: value.code.trim() || null,
       manufacturer: value.manufacturer.trim() || null,
       partTypeId: value.partTypeId || null,
+      compatibility: value.compatibility.trim() || null,
       costPrice: toNumberOrNull(value.costPrice),
       salePrice: toNumberOrNull(value.salePrice),
       minimumStock: Number(value.minimumStock) || 0,

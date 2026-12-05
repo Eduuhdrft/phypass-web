@@ -17,6 +17,7 @@ export interface PartResponse {
   belowMinimumStock: boolean;
   active: boolean;
   imageUrl: string | null;
+  compatibility: string | null;
   createdAt: string;
 }
 
@@ -32,6 +33,7 @@ export interface PartRequest {
   /** Só vale na criação: vira a primeira movimentação de entrada. */
   initialStock?: number | null;
   imageUrl?: string | null;
+  compatibility?: string | null;
 }
 
 export interface StockMovementRequest {

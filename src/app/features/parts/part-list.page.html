@@ -1,5 +1,13 @@
 <cp-page-header title="Peças" subtitle="Estoque, preços e reposição.">
   <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+    <button type="button" class="cp-btn cp-btn-ghost" (click)="openRestockList()">
+      <mat-icon aria-hidden="true">shopping_cart</mat-icon>
+      Lista de compras
+    </button>
+    <button type="button" class="cp-btn cp-btn-ghost" (click)="openCounterSale()">
+      <mat-icon aria-hidden="true">point_of_sale</mat-icon>
+      Venda de balcão
+    </button>
     <button type="button" class="cp-btn cp-btn-ghost" (click)="openCameraScanner()">
       <mat-icon aria-hidden="true">qr_code_scanner</mat-icon>
       Ler câmera
@@ -27,7 +35,7 @@
 <div class="filters">
   <!-- Placeholder curto de propósito: com cinco filtros na barra, um texto mais
        longo sai cortado — e a busca por marca virou filtro próprio ao lado. -->
-  <cp-search-input placeholder="Buscar por nome ou código" (search)="onSearch($event)" />
+  <cp-search-input placeholder="Buscar por nome, código ou moto" (search)="onSearch($event)" />
 
   <select class="cp-select filter-select" (change)="onTypeFilter($event)" aria-label="Filtrar por tipo de peça">
     <option value="">Todos os tipos</option>
@@ -124,6 +132,9 @@
                     <span class="secondary-text">
                       {{ part.code || 'Sem código' }}@if (part.manufacturer) { · {{ part.manufacturer }} }
                     </span>
+                    @if (part.compatibility) {
+                      <span class="secondary-text">{{ part.compatibility }}</span>
+                    }
                   </span>
                 </div>
               </td>

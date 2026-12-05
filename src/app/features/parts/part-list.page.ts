@@ -19,6 +19,8 @@ import { PaginatorComponent } from '../../shared/components/paginator/paginator.
 import { SearchInputComponent } from '../../shared/components/search-input/search-input.component';
 import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { BarcodeScannerDialog } from '../../shared/components/barcode-scanner/barcode-scanner.dialog';
+import { CounterSaleDialog } from './counter-sale.dialog';
+import { RestockListDialog } from './restock-list.dialog';
 import { StockMovementDialog } from './stock-movement.dialog';
 
 /** Peças e estoque. */
@@ -131,6 +133,22 @@ export class PartListPage {
         this.handleScannedCode(code);
       }
     });
+  }
+
+  protected openCounterSale(): void {
+    this.dialog
+      .open(CounterSaleDialog, { width: '640px', maxWidth: '95vw' })
+      .afterClosed()
+      .subscribe((sold) => {
+        if (sold) {
+          this.load();
+          this.loadBrands();
+        }
+      });
+  }
+
+  protected openRestockList(): void {
+    this.dialog.open(RestockListDialog, { width: '580px', maxWidth: '95vw' });
   }
 
   protected onUsbScan(event: Event): void {
