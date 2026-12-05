@@ -4,6 +4,12 @@
       <mat-icon aria-hidden="true">shopping_cart</mat-icon>
       Lista de compras
     </button>
+    @if (canManage()) {
+      <button type="button" class="cp-btn cp-btn-ghost" (click)="openBatchInbound()">
+        <mat-icon aria-hidden="true">qr_code_2</mat-icon>
+        Entrada em lote
+      </button>
+    }
     <button type="button" class="cp-btn cp-btn-ghost" (click)="openCounterSale()">
       <mat-icon aria-hidden="true">point_of_sale</mat-icon>
       Venda de balcão

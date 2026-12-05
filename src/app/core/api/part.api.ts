@@ -73,6 +73,18 @@ export class PartApi {
     return this.http.post<PartResponse>(`${this.url}/${id}/stock-movements`, body);
   }
 
+  batchInbound(body: {
+    reason?: string | null;
+    items: {
+      partId: string;
+      quantity: number;
+      costPrice?: number | null;
+      salePrice?: number | null;
+    }[];
+  }): Observable<PartResponse[]> {
+    return this.http.post<PartResponse[]>(`${this.url}/batch-inbound`, body);
+  }
+
   stockMovements(id: string, query: PageQuery = {}): Observable<PageResponse<StockMovementResponse>> {
     return this.http.get<PageResponse<StockMovementResponse>>(`${this.url}/${id}/stock-movements`, {
       params: toHttpParams(query),
