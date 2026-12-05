@@ -112,13 +112,13 @@ body.dark-theme {
   --cp-info: #60A5FA;
   --cp-info-bg: #1E3A5F;
   --cp-info-fg: #60A5FA; /* 4,52:1 */
-  --cp-primary-fg: #B49AEF; /* 6,10:1 sobre --cp-primary-light */
+  --cp-primary-fg: #FDBA74;
 
-  /* Passos próprios do modo escuro, medidos contra o cartão escuro (#1A1D2E),
+  /* Passos próprios do modo escuro, medidos contra o cartão escuro (#15181E),
      não a inversão automática dos claros. ΔE 28,2 em protanopia. */
-  --cp-chart-gross: #9B7AEA;
+  --cp-chart-gross: #2DD4BF;
   --cp-chart-expense: #D97706;
-  --cp-neutral-bg: #252840;
+  --cp-neutral-bg: #1E232D;
   --cp-neutral-fg: #CBD5E1; /* 9,71:1 */
 
   color-scheme: dark;
