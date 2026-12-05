@@ -48,10 +48,7 @@ a:hover {
   border-radius: var(--cp-radius);
   box-shadow: var(--cp-shadow);
   padding: 24px;
-  transition: box-shadow var(--cp-transition), background-color var(--cp-transition);
-}
-.cp-card:hover {
-  box-shadow: var(--cp-shadow-md);
+  transition: background-color var(--cp-transition), border-color var(--cp-transition);
 }
 
 /* ===== Inputs globais ===== */

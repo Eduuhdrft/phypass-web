@@ -23,7 +23,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { icon: 'dashboard', label: 'Painel', route: '/painel' },
   { icon: 'groups', label: 'Clientes', route: '/clientes' },
-  { icon: 'directions_car', label: 'Veículos', route: '/veiculos' },
+  { icon: 'two_wheeler', label: 'Veículos', route: '/veiculos' },
   { icon: 'receipt_long', label: 'Ordens de serviço', route: '/ordens' },
   { icon: 'build', label: 'Catálogo de serviços', route: '/servicos' },
   { icon: 'inventory_2', label: 'Peças', route: '/pecas' },

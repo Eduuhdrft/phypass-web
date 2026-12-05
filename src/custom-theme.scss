@@ -1,7 +1,6 @@
 /**
  * PhyPass - Sistema de tema com Angular Material 3
- * Implementa Light/Dark theme via CSS custom properties
- * Paleta principal: Violet com acentos em Cyan
+ * Paleta de oficina mecânica: grafite neutro com acento cobre/âmbar (#C2410C)
  */
 @use '@angular/material' as mat;
 
@@ -9,7 +8,7 @@
 html {
   @include mat.theme((
     color: (
-      primary: mat.$violet-palette,
+      primary: mat.$orange-palette,
       tertiary: mat.$cyan-palette,
     ),
     typography: Roboto,
@@ -20,102 +19,84 @@ html {
 /* ===== CSS Custom Properties - Light Theme (padrão) ===== */
 :root,
 body.light-theme {
-  --cp-primary: #6C3CE0;
-  --cp-primary-hover: #5A2DC7;
-  --cp-primary-light: #EDE7FB;
-  --cp-primary-rgb: 108, 60, 224;
+  --cp-primary: #C2410C;
+  --cp-primary-hover: #9A3412;
+  --cp-primary-light: #FFF7ED;
+  --cp-primary-rgb: 194, 65, 12;
 
-  --cp-bg: #F5F7FA;
+  --cp-bg: #F6F7F9;
   --cp-bg-card: #FFFFFF;
   --cp-bg-sidebar: #FFFFFF;
   --cp-bg-navbar: #FFFFFF;
   --cp-bg-input: #FFFFFF;
-  --cp-bg-hover: #F0ECFA;
-  --cp-bg-skeleton: #E8E8E8;
+  --cp-bg-hover: #F1F3F5;
+  --cp-bg-skeleton: #E6E8EC;
 
-  --cp-text: #1A1A2E;
-  --cp-text-secondary: #6B7280;
-  /* #9CA3AF ficava em 2,54:1 sobre o branco e reprovava como texto. */
-  --cp-text-muted: #6B7280;
+  --cp-text: #111318;
+  --cp-text-secondary: #525866;
+  --cp-text-muted: #687082;
   --cp-text-on-primary: #FFFFFF;
 
-  --cp-border: #E5E7EB;
-  --cp-border-focus: #6C3CE0;
-  --cp-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
-  --cp-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --cp-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --cp-border: #E2E5EB;
+  --cp-border-focus: #C2410C;
+  --cp-shadow: 0 1px 2px rgba(17, 19, 24, 0.05);
+  --cp-shadow-md: 0 4px 10px -2px rgba(17, 19, 24, 0.08);
+  --cp-shadow-lg: 0 12px 24px -6px rgba(17, 19, 24, 0.12);
 
-  /*
-   * Cada estado tem duas cores com papéis diferentes:
-   *   --cp-<x>        marca (ícone, barra, borda) — precisa de 3:1 contra o cartão
-   *   --cp-<x>-fg     texto sobre o fundo tingido — precisa de 4,5:1 contra --cp-<x>-bg
-   * Os valores de texto foram medidos, não escolhidos no olho: o verde original
-   * ficava em 2,41:1 e o amarelo em 2,07:1 sobre o próprio fundo.
-   */
-  --cp-success: #10B981;
+  --cp-success: #0F766E;
   --cp-success-bg: #ECFDF5;
-  --cp-success-fg: #047857; /* 5,21:1 */
-  --cp-warning: #F59E0B;
+  --cp-success-fg: #047857;
+  --cp-warning: #D97706;
   --cp-warning-bg: #FFFBEB;
-  --cp-warning-fg: #B45309; /* 4,84:1 */
-  --cp-danger: #EF4444;
+  --cp-warning-fg: #B45309;
+  --cp-danger: #DC2626;
   --cp-danger-bg: #FEF2F2;
-  --cp-danger-fg: #B91C1C; /* 5,91:1 */
-  --cp-info: #3B82F6;
-  --cp-info-bg: #EFF6FF;
-  --cp-info-fg: #1D4ED8; /* 6,16:1 */
-  --cp-primary-fg: #6C3CE0; /* 5,19:1 sobre --cp-primary-light */
+  --cp-danger-fg: #B91C1C;
+  --cp-info: #0284C7;
+  --cp-info-bg: #F0F9FF;
+  --cp-info-fg: #0369A1;
+  --cp-primary-fg: #9A3412;
 
-  /*
-   * Cores de série dos gráficos financeiros.
-   *
-   * Não são as cores de estado: despesa não é erro, e pintá-la de vermelho
-   * gastaria o vermelho que o sistema reserva para "algo deu errado". Este par
-   * foi validado, não escolhido no olho — separação sob daltonismo de ΔE 31,2
-   * (protanopia) e 27,8 (tritanopia), com contraste acima de 3:1 sobre o cartão.
-   * Trocar um dos dois pede validar de novo.
-   */
-  --cp-chart-gross: #6C3CE0;
+  --cp-chart-gross: #0F766E;
   --cp-chart-expense: #C2410C;
-  --cp-neutral-bg: #F3F4F6;
-  --cp-neutral-fg: #4B5563; /* 6,87:1 */
+  --cp-neutral-bg: #F1F3F5;
+  --cp-neutral-fg: #475569;
 
   --cp-sidebar-width: 260px;
   --cp-navbar-height: 64px;
-  --cp-radius: 12px;
+  --cp-radius: 10px;
   --cp-radius-sm: 8px;
-  --cp-radius-lg: 16px;
-  --cp-transition: 0.2s ease;
+  --cp-radius-lg: 14px;
+  --cp-transition: 0.18s ease;
 
   color-scheme: light;
 }
 
 /* ===== CSS Custom Properties - Dark Theme ===== */
 body.dark-theme {
-  --cp-primary: #9B7AEA;
-  --cp-primary-hover: #B49AEF;
-  --cp-primary-light: #2D2347;
-  --cp-primary-rgb: 155, 122, 234;
+  --cp-primary: #FB923C;
+  --cp-primary-hover: #FDBA74;
+  --cp-primary-light: #2A1A12;
+  --cp-primary-rgb: 251, 146, 60;
 
-  --cp-bg: #0F1117;
-  --cp-bg-card: #1A1D2E;
-  --cp-bg-sidebar: #141623;
-  --cp-bg-navbar: #141623;
-  --cp-bg-input: #1E2135;
-  --cp-bg-hover: #252840;
-  --cp-bg-skeleton: #252840;
+  --cp-bg: #0D0F12;
+  --cp-bg-card: #15181E;
+  --cp-bg-sidebar: #111419;
+  --cp-bg-navbar: #111419;
+  --cp-bg-input: #1A1E26;
+  --cp-bg-hover: #1E232D;
+  --cp-bg-skeleton: #222732;
 
-  --cp-text: #E5E7EB;
+  --cp-text: #F1F3F5;
   --cp-text-secondary: #9CA3AF;
-  /* #6B7280 ficava em 3,45:1 sobre o cartão escuro. */
-  --cp-text-muted: #8B93A7;
-  --cp-text-on-primary: #FFFFFF;
+  --cp-text-muted: #868E9B;
+  --cp-text-on-primary: #111318;
 
-  --cp-border: #2D3148;
-  --cp-border-focus: #9B7AEA;
-  --cp-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
-  --cp-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
-  --cp-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+  --cp-border: #252A34;
+  --cp-border-focus: #FB923C;
+  --cp-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --cp-shadow-md: 0 4px 10px -2px rgba(0, 0, 0, 0.45);
+  --cp-shadow-lg: 0 12px 24px -6px rgba(0, 0, 0, 0.55);
 
   /* O modo escuro tem os próprios passos, medidos contra as superfícies escuras.
      Não é a inversão automática do tema claro. */

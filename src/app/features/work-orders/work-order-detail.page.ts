@@ -351,7 +351,7 @@ export class WorkOrderDetailPage {
         width: '440px',
         data: {
           title: 'Registrar entrega',
-          message: 'O carro sai da oficina e a ordem é encerrada. Depois disso ela não se move mais.',
+          message: 'A moto sai da oficina e a ordem é encerrada. Depois disso ela não se move mais.',
           confirmText: 'Registrar entrega',
           cancelText: 'Cancelar',
           type: 'primary',

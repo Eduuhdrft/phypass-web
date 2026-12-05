@@ -4,6 +4,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { FinanceAccessService } from '../../core/auth/finance-access.service';
+import { MotoIconComponent } from '../../shared/components/moto-icon/moto-icon.component';
 import { NAV_ITEMS, NavItem } from '../nav-items';
 
 /**
@@ -16,7 +17,7 @@ import { NAV_ITEMS, NavItem } from '../nav-items';
 @Component({
   selector: 'cp-sidebar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, MatIconModule],
+  imports: [RouterLink, RouterLinkActive, MatIconModule, MotoIconComponent],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.css',
 })

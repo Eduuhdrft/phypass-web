@@ -1,4 +1,4 @@
-<cp-page-header title="Veículos" subtitle="Todo carro que passa pela oficina.">
+<cp-page-header title="Veículos" subtitle="Toda moto que passa pela oficina.">
   <a routerLink="/veiculos/novo" class="cp-btn cp-btn-primary">
     <mat-icon aria-hidden="true">add</mat-icon>
     Novo veículo
@@ -24,9 +24,9 @@
     </div>
   } @else if (page().totalElements === 0) {
     <cp-empty-state
-      icon="directions_car"
+      icon="two_wheeler"
       title="Nenhum veículo encontrado"
-      description="Ajuste a busca ou cadastre o primeiro veículo."
+      description="Ajuste a busca ou cadastre a primeira moto."
     />
   } @else {
     <div class="cp-table-wrap">

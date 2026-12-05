@@ -10,8 +10,9 @@
   align-items: center;
   justify-content: center;
   padding: 48px;
-  background: linear-gradient(150deg, var(--cp-primary) 0%, var(--cp-primary-hover) 100%);
-  color: #fff;
+  background: #14171D;
+  border-right: 1px solid #252A34;
+  color: #F1F3F5;
 }
 .brand-content {
   max-width: 420px;
@@ -21,6 +22,7 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 40px;
+  color: #FB923C;
 }
 .brand-icon {
   font-size: 36px;
