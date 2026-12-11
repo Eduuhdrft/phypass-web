@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -6,13 +7,16 @@ import { Router, RouterLink } from '@angular/router';
 import { CustomerApi } from '../../core/api/customer.api';
 import { apiErrorMessage, apiFieldErrors } from '../../core/http/api-error.util';
 import { CUSTOMER_TYPE_LABELS, CustomerType } from '../../core/models/enums.model';
+import { VehicleResponse } from '../../core/models/vehicle.model';
 import { SnackbarService } from '../../core/services/snackbar.service';
-import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
-import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { CepFieldComponent } from '../../shared/components/cep-field/cep-field.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { PlateComponent } from '../../shared/components/plate/plate.component';
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 
 /**
- * Cadastro e edição de cliente.
+ * Cadastro, visualização e edição de cliente — com lista de motos vinculadas.
  *
  * A mesma tela serve para os dois casos: `id` chega pela rota e decide se estamos
  * criando ou editando.
@@ -20,9 +24,19 @@ import { CepFieldComponent } from '../../shared/components/cep-field/cep-field.c
 @Component({
   selector: 'cp-customer-form-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, MatIconModule, PageHeaderComponent, SkeletonComponent, CepFieldComponent],
+  imports: [
+    DecimalPipe,
+    ReactiveFormsModule,
+    RouterLink,
+    MatIconModule,
+    PageHeaderComponent,
+    SkeletonComponent,
+    CepFieldComponent,
+    PlateComponent,
+    IconComponent,
+  ],
   templateUrl: './customer-form.page.html',
-  styleUrl: '../_shared/form-page.css',
+  styleUrls: ['../_shared/form-page.css', './customer-form.page.css'],
 })
 export class CustomerFormPage {
   /** Vem da rota `/clientes/:id`. Ausente significa novo cadastro. */
@@ -57,9 +71,11 @@ export class CustomerFormPage {
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
   protected readonly errorMessage = signal('');
+  protected readonly vehicles = signal<VehicleResponse[]>([]);
+  protected readonly vehiclesLoading = signal(false);
 
   protected readonly isEdit = computed(() => !!this.id());
-  protected readonly title = computed(() => (this.isEdit() ? 'Editar cliente' : 'Novo cliente'));
+  protected readonly title = computed(() => (this.isEdit() ? 'Ficha do cliente' : 'Novo cliente'));
 
   /** Rótulo e ajuda mudam conforme pessoa física ou jurídica. */
   protected readonly documentLabel = computed(() =>
@@ -72,6 +88,7 @@ export class CustomerFormPage {
       const id = this.id();
       if (id) {
         this.loadCustomer(id);
+        this.loadVehicles(id);
       }
     });
   }
@@ -100,6 +117,20 @@ export class CustomerFormPage {
       error: (error: unknown) => {
         this.loading.set(false);
         this.errorMessage.set(apiErrorMessage(error));
+      },
+    });
+  }
+
+  private loadVehicles(id: string): void {
+    this.vehiclesLoading.set(true);
+    this.api.vehicles(id).subscribe({
+      next: (list) => {
+        this.vehicles.set(list);
+        this.vehiclesLoading.set(false);
+      },
+      error: () => {
+        this.vehicles.set([]);
+        this.vehiclesLoading.set(false);
       },
     });
   }

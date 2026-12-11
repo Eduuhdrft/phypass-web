@@ -1,4 +1,4 @@
-<cp-page-header title="Clientes" subtitle="Quem traz veículo para a sua oficina.">
+<cp-page-header title="Clientes" subtitle="Quem traz motocicleta para a sua oficina.">
   <a routerLink="/clientes/novo" class="cp-btn cp-btn-primary">
     <mat-icon aria-hidden="true">add</mat-icon>
     Novo cliente
@@ -6,7 +6,7 @@
 </cp-page-header>
 
 <div class="filters">
-  <cp-search-input placeholder="Buscar por nome, documento, telefone ou e-mail" (search)="onSearch($event)" />
+  <cp-search-input placeholder="Buscar por nome, documento, telefone, placa ou moto" (search)="onSearch($event)" />
 
   <select class="cp-select filter-select" (change)="onStatusFilter($event)" aria-label="Filtrar por situação">
     <option value="true" selected>Somente ativos</option>
@@ -34,6 +34,7 @@
         <thead>
           <tr>
             <th scope="col">Cliente</th>
+            <th scope="col">Motos</th>
             <th scope="col">CPF / CNPJ</th>
             <th scope="col">Contato</th>
             <th scope="col">Situação</th>
@@ -45,9 +46,40 @@
             <tr [class.inactive-row]="!customer.active">
               <td data-label="Cliente">
                 <span class="primary-cell">
-                  <span class="primary-text">{{ customer.name }}</span>
+                  <a class="primary-link" [routerLink]="['/clientes', customer.id]">{{ customer.name }}</a>
                   <span class="secondary-text">{{ customer.typeLabel }}</span>
                 </span>
+              </td>
+              <td data-label="Motos">
+                @if (customer.vehicles?.length) {
+                  <div class="moto-chips">
+                    @for (moto of customer.vehicles; track moto.id) {
+                      <a
+                        class="moto-chip"
+                        [class.inactive-moto]="!moto.active"
+                        [routerLink]="['/veiculos', moto.id]"
+                        [title]="moto.brand + ' ' + moto.model + (moto.modelYear ? ' · ' + moto.modelYear : '')"
+                      >
+                        @if (moto.coverPhotoUrl) {
+                          <img class="moto-chip-img" [src]="moto.coverPhotoUrl" [alt]="moto.brand + ' ' + moto.model" />
+                        }
+                        <cp-plate [plate]="moto.plate" size="sm" />
+                        <span class="moto-chip-model">{{ moto.brand }} {{ moto.model }}</span>
+                        @if (!moto.active) {
+                          <span class="moto-chip-off">(inativa)</span>
+                        }
+                      </a>
+                    }
+                  </div>
+                } @else {
+                  <a
+                    class="moto-empty-link"
+                    routerLink="/veiculos/novo"
+                    [queryParams]="{ customerId: customer.id }"
+                  >
+                    + Cadastrar moto
+                  </a>
+                }
               </td>
               <td data-label="CPF / CNPJ">{{ formatDocument(customer.document) }}</td>
               <td data-label="Contato">

@@ -12,6 +12,7 @@ import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/c
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
+import { PlateComponent } from '../../shared/components/plate/plate.component';
 import { SearchInputComponent } from '../../shared/components/search-input/search-input.component';
 import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 
@@ -25,11 +26,12 @@ import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.com
     PageHeaderComponent,
     SearchInputComponent,
     PaginatorComponent,
+    PlateComponent,
     EmptyStateComponent,
     SkeletonComponent,
   ],
   templateUrl: './customer-list.page.html',
-  styleUrl: '../_shared/list-page.css',
+  styleUrls: ['../_shared/list-page.css', './customer-list.page.css'],
 })
 export class CustomerListPage {
   private readonly api = inject(CustomerApi);

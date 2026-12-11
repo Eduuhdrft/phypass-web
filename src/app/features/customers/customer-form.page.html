@@ -1,6 +1,79 @@
-<cp-page-header [title]="title()" subtitle="Dados usados nas ordens de serviço e no histórico.">
+<cp-page-header [title]="title()" subtitle="Motos vinculadas, dados de contato e histórico do cliente.">
   <a routerLink="/clientes" class="cp-btn cp-btn-ghost">Voltar</a>
 </cp-page-header>
+
+@if (isEdit()) {
+  <section class="cp-card form-card customer-motos-card">
+    <div class="motos-head">
+      <div>
+        <div class="motos-title-row">
+          <h2 class="form-section-title" style="margin: 0">Motos do cliente</h2>
+          <span class="motos-count">{{ vehicles().length }}</span>
+        </div>
+        <p class="form-section-hint" style="margin: 2px 0 0">
+          Motocicletas cadastradas em nome deste proprietário.
+        </p>
+      </div>
+      <a class="cp-btn cp-btn-secondary" routerLink="/veiculos/novo" [queryParams]="{ customerId: id() }">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Cadastrar moto
+      </a>
+    </div>
+
+    @if (vehiclesLoading()) {
+      <cp-skeleton height="76px" />
+    } @else if (vehicles().length) {
+      <div class="motos-grid">
+        @for (moto of vehicles(); track moto.id) {
+          <div class="moto-card" [class.inactive]="!moto.active">
+            @if (moto.coverPhotoUrl) {
+              <img class="moto-photo" [src]="moto.coverPhotoUrl" [alt]="moto.brand + ' ' + moto.model" />
+            } @else {
+              <div class="moto-photo-fallback" aria-hidden="true">
+                <cp-icon name="moto" [size]="24" />
+              </div>
+            }
+
+            <div class="moto-body">
+              <div class="moto-top">
+                <cp-plate [plate]="moto.plate" size="sm" />
+                <span class="cp-badge" [class]="moto.active ? 'cp-badge-done' : 'cp-badge-neutral'">
+                  <span class="cp-badge-dot" aria-hidden="true"></span>
+                  {{ moto.active ? 'Ativa' : 'Inativa' }}
+                </span>
+              </div>
+
+              <div class="moto-name">{{ moto.brand }} {{ moto.model }}</div>
+              <div class="moto-meta">
+                @if (moto.modelYear || moto.manufactureYear) {
+                  <span>Ano {{ moto.modelYear || moto.manufactureYear }}</span>
+                }
+                @if (moto.color) {
+                  <span> · {{ moto.color }}</span>
+                }
+                @if (moto.mileage !== null && moto.mileage !== undefined) {
+                  <span> · {{ moto.mileage | number }} km</span>
+                }
+              </div>
+
+              <div class="moto-actions">
+                <a class="moto-link" [routerLink]="['/veiculos', moto.id]">Ver / editar moto →</a>
+                <a class="moto-link" [routerLink]="['/veiculos', moto.id, 'historico']">Histórico</a>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="motos-empty">
+        <p>Nenhuma motocicleta vinculada a este cliente até o momento.</p>
+        <a class="cp-btn cp-btn-outline" routerLink="/veiculos/novo" [queryParams]="{ customerId: id() }">
+          Cadastrar primeira moto
+        </a>
+      </div>
+    }
+  </section>
+}
 
 <section class="cp-card form-card">
   @if (loading()) {

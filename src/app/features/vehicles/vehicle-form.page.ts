@@ -34,6 +34,8 @@ const PLATE_PATTERN = /^[A-Za-z]{3}[0-9][0-9A-Ja-j][0-9]{2}$/;
 })
 export class VehicleFormPage {
   readonly id = input<string | undefined>();
+  /** Quando vem da ficha do cliente (?customerId=...), já pré-seleciona o proprietário. */
+  readonly customerId = input<string | undefined>();
 
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(VehicleApi);
@@ -94,6 +96,10 @@ export class VehicleFormPage {
         this.loadVehicle(id);
       } else {
         this.usandoFipe.set(true);
+        const ownerId = this.customerId();
+        if (ownerId) {
+          this.form.patchValue({ customerId: ownerId });
+        }
       }
     });
   }

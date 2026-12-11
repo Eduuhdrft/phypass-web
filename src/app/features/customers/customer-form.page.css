@@ -1,0 +1,142 @@
+.customer-motos-card {
+  margin-bottom: 18px;
+}
+
+.motos-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.motos-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.motos-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--cp-primary-light);
+  color: var(--cp-primary-fg);
+  font-family: var(--cp-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.motos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 12px;
+}
+
+.moto-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--cp-border);
+  background: var(--cp-bg);
+  transition: border-color var(--cp-transition), box-shadow var(--cp-transition);
+}
+.moto-card:hover {
+  border-color: var(--cp-primary);
+  box-shadow: var(--cp-shadow);
+}
+.moto-card.inactive {
+  opacity: 0.65;
+}
+
+.moto-photo {
+  width: 68px;
+  height: 52px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--cp-border);
+  flex-shrink: 0;
+}
+
+.moto-photo-fallback {
+  width: 68px;
+  height: 52px;
+  border-radius: 8px;
+  border: 1px solid var(--cp-border);
+  background: var(--cp-bg-card);
+  color: var(--cp-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.moto-body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.moto-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.moto-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cp-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moto-meta {
+  font-size: 12px;
+  color: var(--cp-text-secondary);
+}
+
+.moto-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.moto-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cp-primary);
+  text-decoration: none;
+}
+.moto-link:hover {
+  text-decoration: underline;
+}
+
+.motos-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px dashed var(--cp-border);
+  background: var(--cp-bg);
+}
+.motos-empty p {
+  font-size: 13px;
+  color: var(--cp-text-secondary);
+  margin: 0;
+}
