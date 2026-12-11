@@ -2,6 +2,10 @@
   [title]="firstName() ? 'Olá, ' + firstName() : 'Painel'"
   [subtitle]="todayLabel + ' · operação da oficina'"
 >
+  <a class="cp-btn cp-btn-secondary" routerLink="/ordens">
+    <cp-icon name="chain" [size]="16" />
+    Ver ordens
+  </a>
   <a class="cp-btn cp-btn-primary" routerLink="/ordens/nova">
     <cp-icon name="clipboard" [size]="16" />
     Nova OS
@@ -11,11 +15,11 @@
 @if (loading()) {
   <div class="cp-grid cp-grid-stats">
     @for (placeholder of [1, 2, 3, 4, 5]; track placeholder) {
-      <div class="cp-card"><cp-skeleton height="68px" /></div>
+      <div class="cp-card skeleton-tile"><cp-skeleton height="88px" /></div>
     }
   </div>
 } @else if (failed()) {
-  <div class="cp-card">
+  <div class="cp-card panel">
     <div class="retry">
       <mat-icon aria-hidden="true">cloud_off</mat-icon>
       <p>Não conseguimos carregar os dados do painel.</p>
@@ -23,8 +27,55 @@
     </div>
   </div>
 } @else if (data(); as dashboard) {
+  <!-- Faixa Bento superior: KPI principal em destaque + contagem animada -->
+  <div class="cp-grid cp-grid-stats bento-enter">
+    <cp-stat-tile
+      label="Em aberto"
+      [value]="dashboard.totals.openWorkOrders"
+      icon="wrench"
+      badge="No pátio"
+      hint="Ainda na oficina"
+      [hero]="true"
+      link="/ordens"
+    />
+    <cp-stat-tile
+      label="Clientes"
+      [value]="dashboard.totals.customers"
+      icon="helmet"
+      badge="Cadastro"
+      link="/clientes"
+    />
+    <cp-stat-tile
+      label="Motos"
+      [value]="dashboard.totals.vehicles"
+      icon="moto"
+      badge="Mercosul"
+      link="/veiculos"
+    />
+    <cp-stat-tile
+      label="Equipe"
+      [value]="dashboard.totals.employees"
+      icon="team"
+      badge="Ativos"
+      link="/equipe"
+    />
+    <cp-stat-tile
+      label="Peças em falta"
+      [value]="dashboard.totals.lowStockParts"
+      icon="alert"
+      [badge]="dashboard.totals.lowStockParts > 0 ? 'Repor' : 'Em dia'"
+      hint="No mínimo ou abaixo"
+      [alert]="dashboard.totals.lowStockParts > 0"
+      link="/pecas"
+      [queryParams]="{ lowStock: true }"
+    />
+  </div>
+
   <!-- Faixa de instrumentos: conta-giros de faturamento + LEDs das etapas -->
-  <div class="hero-cluster" [class.single]="dashboard.monthRevenue === null || dashboard.monthRevenue === undefined">
+  <div
+    class="hero-cluster bento-enter bento-delay-1"
+    [class.single]="dashboard.monthRevenue === null || dashboard.monthRevenue === undefined"
+  >
     @if (dashboard.monthRevenue !== null && dashboard.monthRevenue !== undefined) {
       <section class="cp-card panel gauge-panel">
         <div class="panel-head">
@@ -32,7 +83,7 @@
             <h2 class="section-title">Faturamento do mês</h2>
             <p class="section-hint">Soma das ordens já entregues desde o dia 1º.</p>
           </div>
-          <a class="panel-link" routerLink="/financeiro">Financeiro →</a>
+          <a class="panel-pill" routerLink="/financeiro">Financeiro →</a>
         </div>
 
         <cp-revenue-gauge [value]="dashboard.monthRevenue" />
@@ -43,9 +94,30 @@
       <div class="panel-head">
         <div>
           <h2 class="section-title">No pátio hoje</h2>
-          <p class="section-hint">Foto ao vivo das ordens ativas agora — sai ao entregar ou cancelar. Clique para filtrar.</p>
+          <p class="section-hint">Foto ao vivo das ordens ativas agora — sai ao entregar ou cancelar.</p>
         </div>
-        <a class="panel-link" routerLink="/ordens">Ver todas →</a>
+
+        <div class="head-controls">
+          <div class="seg-group" role="group" aria-label="Filtrar etapas do pátio">
+            <button
+              type="button"
+              class="seg-btn"
+              [class.active]="yardMode() === 'all'"
+              (click)="yardMode.set('all')"
+            >
+              Todas
+            </button>
+            <button
+              type="button"
+              class="seg-btn"
+              [class.active]="yardMode() === 'active'"
+              (click)="yardMode.set('active')"
+            >
+              Com motos
+            </button>
+          </div>
+          <a class="panel-pill" routerLink="/ordens">Ver todas →</a>
+        </div>
       </div>
 
       @if (hasAnyOrder()) {
@@ -55,16 +127,15 @@
           caption="Ordens de serviço ativas no pátio hoje por etapa"
         />
 
-        <p class="closed-summary">
-          Histórico encerrado (total):
-          <a routerLink="/ordens" [queryParams]="{ status: 'DELIVERED' }" class="summary-link">
+        <div class="closed-summary">
+          <span>Histórico encerrado:</span>
+          <a routerLink="/ordens" [queryParams]="{ status: 'DELIVERED' }" class="summary-pill delivered">
             <strong>{{ closedSummary().delivered }}</strong> entregues
           </a>
-          ·
-          <a routerLink="/ordens" [queryParams]="{ status: 'CANCELED' }" class="summary-link">
+          <a routerLink="/ordens" [queryParams]="{ status: 'CANCELED' }" class="summary-pill canceled">
             <strong>{{ closedSummary().canceled }}</strong> canceladas
           </a>
-        </p>
+        </div>
       } @else {
         <cp-empty-state
           icon="assignment"
@@ -75,70 +146,86 @@
     </section>
   </div>
 
-  <!-- Indicadores numéricos clicáveis -->
-  <div class="cp-grid cp-grid-stats" style="margin-top: 14px">
-    <cp-stat-tile
-      label="Em aberto"
-      [value]="dashboard.totals.openWorkOrders"
-      icon="wrench"
-      hint="Ainda na oficina"
-      link="/ordens"
-    />
-    <cp-stat-tile label="Clientes" [value]="dashboard.totals.customers" icon="helmet" link="/clientes" />
-    <cp-stat-tile label="Motos" [value]="dashboard.totals.vehicles" icon="moto" link="/veiculos" />
-    <cp-stat-tile label="Equipe" [value]="dashboard.totals.employees" icon="team" link="/equipe" />
-    <cp-stat-tile
-      label="Peças em falta"
-      [value]="dashboard.totals.lowStockParts"
-      icon="alert"
-      hint="No mínimo ou abaixo"
-      [alert]="dashboard.totals.lowStockParts > 0"
-      link="/pecas"
-      [queryParams]="{ lowStock: true }"
-    />
-  </div>
-
-  <!-- Bancada operacional: últimas ordens + entregas + serviços -->
-  <div class="bench-grid" style="margin-top: 14px">
+  <!-- Bancada operacional: últimas ordens + entregas + anel swirl + serviços -->
+  <div class="bench-grid bento-enter bento-delay-2">
     <section class="cp-card panel">
       <div class="panel-head">
         <div>
           <h2 class="section-title">Na oficina agora</h2>
-          <p class="section-hint">Últimas ordens movimentadas, com placa Mercosul.</p>
+          <p class="section-hint">Últimas ordens movimentadas, com foto e placa Mercosul.</p>
         </div>
-        <a class="panel-link" routerLink="/ordens">Abrir fila →</a>
+        <a class="panel-pill" routerLink="/ordens">Abrir fila →</a>
       </div>
 
       @if (dashboard.recentOrders.length) {
-        <div class="order-list">
-          @for (order of dashboard.recentOrders; track order.id) {
-            <a class="order-row" [routerLink]="['/ordens', order.id]">
-              @if (order.vehicleCoverPhotoUrl) {
-                <img
-                  [src]="order.vehicleCoverPhotoUrl"
-                  [alt]="order.vehicleDescription"
-                  style="width: 38px; height: 34px; border-radius: 4px; object-fit: cover; border: 1px solid var(--cp-border); flex-shrink: 0;"
-                />
-              }
-              <cp-plate [plate]="order.vehiclePlate" size="sm" />
-              <div class="order-main">
-                <span class="order-title">
-                  <span class="os-num">#{{ order.number }}</span>
-                  {{ order.vehicleDescription }}
-                </span>
-                <span class="order-meta">
-                  {{ order.customerName }} · aberta em {{ order.openedAt | date: 'dd/MM' }}
-                </span>
-              </div>
-              <div class="order-side">
-                <cp-status-badge [label]="order.statusLabel" [tone]="toneOf(order.status)" />
-                @if (order.totalAmount !== null) {
-                  <span class="order-amount">{{ order.totalAmount | currency: 'BRL' }}</span>
-                }
-              </div>
-            </a>
-          }
+        <div class="seg-group filter-strip" role="group" aria-label="Filtrar ordens recentes">
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="recentFilter() === 'all'"
+            (click)="recentFilter.set('all')"
+          >
+            Todas ({{ dashboard.recentOrders.length }})
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="recentFilter() === 'progress'"
+            (click)="recentFilter.set('progress')"
+          >
+            Em execução
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="recentFilter() === 'waiting'"
+            (click)="recentFilter.set('waiting')"
+          >
+            Aguardando
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="recentFilter() === 'finished'"
+            (click)="recentFilter.set('finished')"
+          >
+            Finalizadas
+          </button>
         </div>
+
+        @if (visibleRecentOrders().length) {
+          <div class="order-list">
+            @for (order of visibleRecentOrders(); track order.id) {
+              <a class="order-row" [routerLink]="['/ordens', order.id]">
+                @if (order.vehicleCoverPhotoUrl) {
+                  <img
+                    class="moto-thumb"
+                    [src]="order.vehicleCoverPhotoUrl"
+                    [alt]="order.vehicleDescription"
+                  />
+                }
+                <cp-plate [plate]="order.vehiclePlate" size="sm" />
+                <div class="order-main">
+                  <span class="order-title">
+                    <span class="os-num">#{{ order.number }}</span>
+                    {{ order.vehicleDescription }}
+                  </span>
+                  <span class="order-meta">
+                    {{ order.customerName }} · aberta em {{ order.openedAt | date: 'dd/MM' }}
+                  </span>
+                </div>
+                <div class="order-side">
+                  <cp-status-badge [label]="order.statusLabel" [tone]="toneOf(order.status)" />
+                  @if (order.totalAmount !== null) {
+                    <span class="order-amount">{{ order.totalAmount | currency: 'BRL' }}</span>
+                  }
+                </div>
+              </a>
+            }
+          </div>
+        } @else {
+          <p class="section-hint" style="margin: 12px 0 0">Nenhuma ordem recente nessa etapa.</p>
+        }
       } @else {
         <cp-empty-state
           icon="assignment"
@@ -149,6 +236,37 @@
     </section>
 
     <div class="side-stack">
+      <!-- Card Swirl de ritmo do pátio (inspirado no Fernly) -->
+      <section class="swirl-card">
+        <div class="swirl-body">
+          <div class="swirl-copy">
+            <span class="swirl-tag">Ritmo do Pátio</span>
+            <h3 class="swirl-title">Taxa de conclusão das OS</h3>
+            <p class="swirl-meta">
+              {{ closedSummary().delivered }} entregues · {{ dashboard.totals.openWorkOrders }} em aberto
+            </p>
+            <a class="swirl-cta" routerLink="/ordens">
+              Gerenciar fila →
+            </a>
+          </div>
+
+          <div class="swirl-ring" aria-label="Taxa de conclusão das ordens de serviço">
+            <svg viewBox="0 0 88 88" class="ring-svg" aria-hidden="true">
+              <circle cx="44" cy="44" r="36" class="ring-track" />
+              <circle
+                cx="44"
+                cy="44"
+                r="36"
+                class="ring-fill"
+                [style.stroke-dasharray]="226.2"
+                [style.stroke-dashoffset]="ringDashOffset()"
+              />
+            </svg>
+            <span class="ring-value">{{ completionRate() }}%</span>
+          </div>
+        </div>
+      </section>
+
       <section class="cp-card panel">
         <div class="panel-head">
           <div>
@@ -163,9 +281,9 @@
               <a class="order-row" [routerLink]="['/ordens', order.id]">
                 @if (order.vehicleCoverPhotoUrl) {
                   <img
+                    class="moto-thumb"
                     [src]="order.vehicleCoverPhotoUrl"
                     [alt]="order.vehicleDescription"
-                    style="width: 38px; height: 34px; border-radius: 4px; object-fit: cover; border: 1px solid var(--cp-border); flex-shrink: 0;"
                   />
                 }
                 <cp-plate [plate]="order.vehiclePlate" size="sm" />

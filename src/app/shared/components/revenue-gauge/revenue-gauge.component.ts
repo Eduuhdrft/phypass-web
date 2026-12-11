@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, input } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 
 interface DialTick {
   x1: number;
@@ -14,8 +14,8 @@ interface DialTick {
  * Mostrador estilo conta-giros de moto para o faturamento do mês.
  *
  * Em vez de um número solto em texto grande, coloca o valor dentro de uma
- * escala graduada com faixa vermelha no topo, mantendo legibilidade em ambos
- * os temas (claro e escuro).
+ * escala graduada com faixa vermelha no topo e transição suave no ponteiro,
+ * mantendo legibilidade em ambos os temas (claro e escuro).
  */
 @Component({
   selector: 'cp-revenue-gauge',
@@ -29,7 +29,7 @@ interface DialTick {
         <!-- Zona final (faixa vermelha dos 20% finais da escala) -->
         <path [attr.d]="redlinePath()" class="redline-zone" />
         <!-- Preenchimento do valor atual -->
-        @if (value() > 0) {
+        @if (displayValue() > 0) {
           <path [attr.d]="progressPath()" class="progress" />
         }
 
@@ -54,7 +54,7 @@ interface DialTick {
 
       <div class="readout">
         <span class="readout-tag">FATURAMENTO · MÊS</span>
-        <strong class="readout-value">{{ value() | currency: 'BRL' : 'symbol' : '1.0-0' }}</strong>
+        <strong class="readout-value">{{ displayValue() | currency: 'BRL' : 'symbol' : '1.0-0' }}</strong>
         <span class="readout-scale">escala até {{ target() | currency: 'BRL' : 'symbol' : '1.0-0' }}</span>
       </div>
     </div>
@@ -113,7 +113,7 @@ interface DialTick {
     }
     .needle {
       stroke: var(--cp-text);
-      stroke-width: 2.4;
+      stroke-width: 2.6;
       stroke-linecap: round;
     }
     .readout {
@@ -153,13 +153,64 @@ interface DialTick {
   `,
 })
 export class RevenueGaugeComponent {
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly value = input.required<number>();
+  protected readonly displayValue = signal<number>(0);
+
+  private rafId: number | null = null;
+  private lastVal = 0;
 
   private readonly cx = 120;
   private readonly cy = 112;
   private readonly r = 86;
   private readonly startDeg = 150;
   private readonly spanDeg = 240;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.rafId !== null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this.rafId);
+      }
+    });
+
+    effect(() => {
+      const targetVal = Math.max(0, this.value());
+      const reduced =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (reduced || typeof requestAnimationFrame !== 'function') {
+        this.lastVal = targetVal;
+        this.displayValue.set(targetVal);
+        return;
+      }
+
+      if (this.rafId !== null) {
+        cancelAnimationFrame(this.rafId);
+      }
+
+      const start = this.lastVal;
+      const diff = targetVal - start;
+      const duration = 640;
+      const t0 = performance.now();
+
+      const frame = (now: number) => {
+        const p = Math.min(1, (now - t0) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        this.displayValue.set(Math.round(start + diff * eased));
+        if (p < 1) {
+          this.rafId = requestAnimationFrame(frame);
+        } else {
+          this.lastVal = targetVal;
+          this.rafId = null;
+        }
+      };
+
+      this.rafId = requestAnimationFrame(frame);
+    });
+  }
 
   /** Teto arredondado automaticamente para manter o ponteiro legível em qualquer porte de oficina. */
   protected readonly target = computed(() => {
@@ -171,7 +222,7 @@ export class RevenueGaugeComponent {
 
   private readonly ratio = computed(() => {
     const t = this.target();
-    return Math.min(1, Math.max(0, this.value() / (t || 1)));
+    return Math.min(1, Math.max(0, this.displayValue() / (t || 1)));
   });
 
   protected readonly ticks: DialTick[] = Array.from({ length: 25 }, (_, i) => {

@@ -92,17 +92,17 @@ export interface BarListItem {
       .bar-track {
         flex: 1;
         min-width: 40px;
-        height: 6px;
-        border-radius: 3px;
+        height: 8px;
+        border-radius: 999px;
         background: var(--cp-bg-hover);
         overflow: hidden;
       }
       .bar-fill {
         display: block;
         height: 100%;
-        border-radius: 0 3px 3px 0;
+        border-radius: 999px;
         background: var(--cp-primary);
-        transition: width var(--cp-transition);
+        transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
       }
       .bar-fill.muted {
         background: var(--cp-text-muted);
@@ -118,9 +118,10 @@ export interface BarListItem {
       }
       .led {
         height: 12px;
-        border-radius: 2px;
+        border-radius: 4px;
         background: var(--cp-bg-hover);
         border: 1px solid var(--cp-border);
+        transition: background-color 0.2s ease, transform 0.2s ease;
       }
       .led.lit {
         border-color: transparent;
@@ -150,9 +151,13 @@ export interface BarListItem {
 
       .bars tr.clickable {
         cursor: pointer;
+        transition: transform 0.16s ease;
       }
       .bars tr.clickable:hover .bar-label {
         color: var(--cp-primary);
+      }
+      .bars tr.clickable:hover .led.lit {
+        transform: scaleY(1.12);
       }
       .bars tr.clickable:hover .bar-track {
         background: var(--cp-border);

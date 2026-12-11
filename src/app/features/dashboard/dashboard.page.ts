@@ -6,9 +6,13 @@ import { RouterLink } from '@angular/router';
 
 import { DashboardApi } from '../../core/api/dashboard.api';
 import { AuthService } from '../../core/auth/auth.service';
-import { RealtimeService } from '../../core/realtime/realtime.service';
 import { DashboardResponse } from '../../core/models/dashboard.model';
-import { WORK_ORDER_STATUS_TONES, WorkOrderStatus, isFinalStatus } from '../../core/models/enums.model';
+import {
+  WORK_ORDER_STATUS_TONES,
+  WorkOrderStatus,
+  isFinalStatus,
+} from '../../core/models/enums.model';
+import { RealtimeService } from '../../core/realtime/realtime.service';
 import { BarListComponent, BarListItem } from '../../shared/components/bar-list/bar-list.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
@@ -19,9 +23,13 @@ import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.com
 import { StatTileComponent } from '../../shared/components/stat-tile/stat-tile.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
 
+type YardMode = 'all' | 'active';
+type RecentFilter = 'all' | 'progress' | 'waiting' | 'finished';
+
 /**
- * Painel operacional da oficina: mostrador de faturamento (conta-giros),
- * barras LED por etapa de OS e fila de motos com placa Mercosul.
+ * Painel operacional da oficina:
+ * faixa Bento KPI com contadores animados, mostrador conta-giros de faturamento,
+ * barras LED por etapa com filtros instantâneos e anel swirl de conclusão do pátio.
  */
 @Component({
   selector: 'cp-dashboard-page',
@@ -53,6 +61,9 @@ export class DashboardPage {
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
 
+  protected readonly yardMode = signal<YardMode>('all');
+  protected readonly recentFilter = signal<RecentFilter>('all');
+
   protected readonly firstName = computed(() => this.auth.user()?.firstName ?? '');
 
   protected readonly todayLabel = new Intl.DateTimeFormat('pt-BR', {
@@ -61,23 +72,60 @@ export class DashboardPage {
     month: 'long',
   }).format(new Date());
 
-  protected readonly statusBars = computed<BarListItem[]>(
-    () =>
+  protected readonly statusBars = computed<BarListItem[]>(() => {
+    const onlyActive = this.yardMode() === 'active';
+    return (
       this.data()
         ?.ordersByStatus.filter((entry) => !isFinalStatus(entry.status))
+        .filter((entry) => !onlyActive || entry.count > 0)
         .map((entry) => ({
           label: entry.label,
           value: entry.count,
           tone: this.ledToneOf(entry.status),
           link: '/ordens',
           queryParams: { status: entry.status },
-        })) ?? [],
-  );
+        })) ?? []
+    );
+  });
 
   protected readonly closedSummary = computed(() => {
     const entries = this.data()?.ordersByStatus ?? [];
     const find = (status: string) => entries.find((entry) => entry.status === status)?.count ?? 0;
     return { delivered: find('DELIVERED'), canceled: find('CANCELED') };
+  });
+
+  protected readonly completionRate = computed(() => {
+    const delivered = this.closedSummary().delivered;
+    const open = this.data()?.totals.openWorkOrders ?? 0;
+    const total = delivered + open;
+    if (total === 0) return 0;
+    return Math.round((delivered / total) * 100);
+  });
+
+  protected readonly ringDashOffset = computed(() => {
+    const circumference = 226.2; // 2 * PI * 36
+    return circumference - (circumference * this.completionRate()) / 100;
+  });
+
+  protected readonly visibleRecentOrders = computed(() => {
+    const list = this.data()?.recentOrders ?? [];
+    const f = this.recentFilter();
+    if (f === 'all') return list;
+    if (f === 'progress') {
+      return list.filter(
+        (o) => o.status === 'IN_PROGRESS' || o.status === 'IN_DIAGNOSIS' || o.status === 'APPROVED',
+      );
+    }
+    if (f === 'waiting') {
+      return list.filter(
+        (o) =>
+          o.status === 'OPEN' ||
+          o.status === 'WAITING_DIAGNOSIS' ||
+          o.status === 'WAITING_APPROVAL' ||
+          o.status === 'WAITING_PARTS',
+      );
+    }
+    return list.filter((o) => o.status === 'FINISHED' || o.status === 'DELIVERED');
   });
 
   protected readonly topServiceBars = computed<BarListItem[]>(
@@ -89,7 +137,7 @@ export class DashboardPage {
   );
 
   protected readonly hasAnyOrder = computed(() =>
-    this.statusBars().some((bar) => bar.value > 0),
+    (this.data()?.ordersByStatus ?? []).some((e) => !isFinalStatus(e.status) && e.count > 0),
   );
 
   constructor() {

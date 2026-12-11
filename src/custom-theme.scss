@@ -59,6 +59,9 @@ body.light-theme {
   --cp-info-bg: #EAF6FD;
   --cp-info-fg: #0369A1;
   --cp-primary-fg: #B8310B;
+  --cp-hero-gradient: linear-gradient(135deg, #E24819 0%, #9E2705 100%);
+  --cp-swirl-bg: #1B1310;
+  --cp-swirl-ring: rgba(255, 107, 53, 0.22);
 
   --cp-chart-gross: #0F766E;
   --cp-chart-expense: #D83B0E;
@@ -71,7 +74,8 @@ body.light-theme {
   --cp-radius: 6px;
   --cp-radius-sm: 4px;
   --cp-radius-lg: 10px;
-  --cp-transition: 0.16s ease;
+  --cp-radius-xl: 16px;
+  --cp-transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 
   color-scheme: light;
 }
@@ -115,6 +119,9 @@ body.dark-theme {
   --cp-info-bg: #13253D;
   --cp-info-fg: #7DB8FC;
   --cp-primary-fg: #FF9E75;
+  --cp-hero-gradient: linear-gradient(135deg, #D83B0E 0%, #6D1D06 100%);
+  --cp-swirl-bg: #120B08;
+  --cp-swirl-ring: rgba(255, 107, 53, 0.2);
 
   --cp-chart-gross: #2DD4BF;
   --cp-chart-expense: #F59E0B;
