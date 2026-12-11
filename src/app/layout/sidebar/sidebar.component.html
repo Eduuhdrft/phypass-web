@@ -9,20 +9,22 @@
     </div>
   </a>
 
-  <nav class="nav">
+  <nav class="nav" role="toolbar" aria-orientation="vertical" aria-label="Menu da oficina">
     @for (item of items(); track item.route) {
       <a
         class="nav-item"
         [routerLink]="item.route"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: false }"
-        [matTooltip]="item.label"
-        matTooltipPosition="right"
         [attr.aria-label]="item.label"
         (click)="close.emit()"
       >
-        <cp-icon [name]="item.icon" [size]="20" />
-        <span class="nav-label">{{ item.label }}</span>
+        <span class="nav-icon-cell">
+          <cp-icon [name]="item.icon" [size]="18" />
+        </span>
+        <span class="nav-label-wrap">
+          <span class="nav-label">{{ item.label }}</span>
+        </span>
       </a>
     }
   </nav>

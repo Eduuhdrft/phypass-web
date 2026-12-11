@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
@@ -9,12 +8,14 @@ import { MotoIconComponent } from '../../shared/components/moto-icon/moto-icon.c
 import { NAV_ITEMS, NavItem } from '../nav-items';
 
 /**
- * Rail lateral fino com ícones no desktop e gaveta completa com rótulos no mobile.
+ * Barra lateral em pílulas IconBar: compacta no repouso (ícone isolado) com
+ * expansão fluida do rótulo ao passar o mouse ou focar no desktop, e gaveta
+ * completa no mobile.
  */
 @Component({
   selector: 'cp-sidebar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, MatTooltipModule, IconComponent, MotoIconComponent],
+  imports: [RouterLink, RouterLinkActive, IconComponent, MotoIconComponent],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.css',
 })
