@@ -96,10 +96,19 @@
               <tr class="clickable-row" (click)="open(order)">
                 <td data-label="OS"><span class="order-number">#{{ order.number }}</span></td>
                 <td data-label="Veículo">
-                  <span class="primary-cell">
-                    <cp-plate [plate]="order.vehiclePlate" size="sm" />
-                    <span class="secondary-text">{{ order.vehicleDescription }}</span>
-                  </span>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    @if (order.vehicleCoverPhotoUrl) {
+                      <img
+                        [src]="order.vehicleCoverPhotoUrl"
+                        [alt]="order.vehicleDescription"
+                        style="width: 44px; height: 44px; border-radius: 6px; object-fit: cover; border: 1px solid var(--cp-border); flex-shrink: 0;"
+                      />
+                    }
+                    <span class="primary-cell">
+                      <cp-plate [plate]="order.vehiclePlate" size="sm" />
+                      <span class="secondary-text">{{ order.vehicleDescription }}</span>
+                    </span>
+                  </div>
                 </td>
                 <td data-label="Cliente">{{ order.customerName }}</td>
                 <td data-label="Etapa">

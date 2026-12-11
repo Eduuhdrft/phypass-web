@@ -105,8 +105,19 @@ export interface KanbanMoveEvent {
                   </mat-menu>
                 </div>
 
-                <div class="ticket-moto">{{ order.vehicleDescription }}</div>
-                <div class="ticket-customer">{{ order.customerName }}</div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  @if (order.vehicleCoverPhotoUrl) {
+                    <img
+                      [src]="order.vehicleCoverPhotoUrl"
+                      [alt]="order.vehicleDescription"
+                      style="width: 44px; height: 36px; border-radius: 4px; object-fit: cover; border: 1px solid var(--cp-border); flex-shrink: 0;"
+                    />
+                  }
+                  <div style="min-width: 0;">
+                    <div class="ticket-moto">{{ order.vehicleDescription }}</div>
+                    <div class="ticket-customer">{{ order.customerName }}</div>
+                  </div>
+                </div>
 
                 @if (order.quoteStatus === 'PENDING' || order.quoteStatus === 'REJECTED') {
                   <div class="ticket-quote">

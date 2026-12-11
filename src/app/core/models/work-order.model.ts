@@ -34,6 +34,7 @@ export interface WorkOrderSummary {
   vehicleId: string;
   vehiclePlate: string;
   vehicleDescription: string;
+  vehicleCoverPhotoUrl?: string | null;
   assignedMechanicName: string | null;
   totalAmount: number | null;
   openedAt: string;
@@ -67,6 +68,7 @@ export interface WorkOrderResponse {
   vehicleId: string;
   vehiclePlate: string;
   vehicleDescription: string;
+  vehicleCoverPhotoUrl?: string | null;
   assignedMechanicId: string | null;
   assignedMechanicName: string | null;
   reportedProblem: string | null;

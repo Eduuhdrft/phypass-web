@@ -272,6 +272,13 @@
     <div class="side-column">
       <section class="cp-card">
         <h2 class="card-title">Veículo e cliente</h2>
+        @if (os.vehicleCoverPhotoUrl) {
+          <img
+            [src]="os.vehicleCoverPhotoUrl"
+            [alt]="os.vehicleDescription"
+            style="width: 100%; height: 156px; object-fit: cover; border-radius: var(--cp-radius-sm); border: 1px solid var(--cp-border); margin-top: 12px;"
+          />
+        }
         <dl class="facts">
           <div><dt>Placa</dt><dd><cp-plate [plate]="os.vehiclePlate" size="sm" /></dd></div>
           <div><dt>Veículo</dt><dd>{{ os.vehicleDescription }}</dd></div>

@@ -113,6 +113,13 @@
         <div class="order-list">
           @for (order of dashboard.recentOrders; track order.id) {
             <a class="order-row" [routerLink]="['/ordens', order.id]">
+              @if (order.vehicleCoverPhotoUrl) {
+                <img
+                  [src]="order.vehicleCoverPhotoUrl"
+                  [alt]="order.vehicleDescription"
+                  style="width: 38px; height: 34px; border-radius: 4px; object-fit: cover; border: 1px solid var(--cp-border); flex-shrink: 0;"
+                />
+              }
               <cp-plate [plate]="order.vehiclePlate" size="sm" />
               <div class="order-main">
                 <span class="order-title">
@@ -154,6 +161,13 @@
           <div class="order-list">
             @for (order of dashboard.upcomingDeliveries; track order.id) {
               <a class="order-row" [routerLink]="['/ordens', order.id]">
+                @if (order.vehicleCoverPhotoUrl) {
+                  <img
+                    [src]="order.vehicleCoverPhotoUrl"
+                    [alt]="order.vehicleDescription"
+                    style="width: 38px; height: 34px; border-radius: 4px; object-fit: cover; border: 1px solid var(--cp-border); flex-shrink: 0;"
+                  />
+                }
                 <cp-plate [plate]="order.vehiclePlate" size="sm" />
                 <div class="order-main">
                   <span class="order-title">
