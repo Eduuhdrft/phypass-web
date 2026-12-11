@@ -31,12 +31,13 @@
   align-items: stretch;
 }
 .hero-cluster.single {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .panel {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   border-radius: var(--cp-radius-xl, 16px);
   box-shadow: var(--cp-shadow);
   transition: box-shadow var(--cp-transition), border-color var(--cp-transition);
@@ -86,10 +87,12 @@
 
 .seg-group {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 2px;
+  max-width: 100%;
   padding: 3px;
-  border-radius: 999px;
+  border-radius: 16px;
   border: 1px solid var(--cp-border);
   background: var(--cp-bg);
 }
@@ -190,6 +193,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 /* Cartão radial swirl do Fernly adaptado para progresso do pátio */
@@ -400,13 +404,30 @@
 @media (max-width: 960px) {
   .hero-cluster,
   .bench-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 600px) {
   .order-amount {
     display: none;
+  }
+  .order-row {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 10px 8px;
+  }
+  .order-main {
+    min-width: 140px;
+  }
+  .order-side {
+    flex-direction: row;
+    align-items: center;
+    margin-left: auto;
+  }
+  .swirl-body {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 
