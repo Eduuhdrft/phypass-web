@@ -87,7 +87,7 @@
   min-width: 38px;
   height: 38px;
   border-radius: 12px;
-  border: 1px solid transparent;
+  border: 1px solid var(--cp-border);
   background: var(--cp-bg-hover);
   color: var(--cp-text-secondary);
   font-size: 13px;
@@ -134,7 +134,7 @@
   z-index: 45;
   background: var(--cp-bg-card);
   color: var(--cp-text);
-  border-color: var(--cp-border);
+  border-color: var(--cp-primary);
   box-shadow: var(--cp-shadow-md);
 }
 
@@ -153,6 +153,7 @@
 
 .nav-item.active {
   background: var(--cp-primary-light);
+  border-color: rgba(var(--cp-primary-rgb), 0.35);
   color: var(--cp-primary);
   font-weight: 600;
 }
@@ -161,7 +162,7 @@
 .nav-item.active:focus-visible {
   background: var(--cp-primary-light);
   color: var(--cp-primary);
-  border-color: rgba(var(--cp-primary-rgb), 0.35);
+  border-color: var(--cp-primary);
   box-shadow: var(--cp-shadow-md);
 }
 
