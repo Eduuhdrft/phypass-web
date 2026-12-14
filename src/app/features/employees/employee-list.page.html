@@ -70,13 +70,17 @@
               </td>
               <td data-label="Acesso">
                 @if (employee.hasSystemAccess) {
-                  <!-- Tom informativo, nao "done": verde aqui competiria com o
-                       verde de "Ativo" na coluna ao lado e as duas viravam a
-                       mesma mancha de cor. -->
-                  <span class="cp-badge cp-badge-progress">
-                    <span class="cp-badge-dot" aria-hidden="true"></span>
-                    Com acesso
-                  </span>
+                  @if (employee.pendingFirstLogin) {
+                    <span class="cp-badge cp-badge-waiting">
+                      <span class="cp-badge-dot" aria-hidden="true"></span>
+                      Aguardando 1º acesso
+                    </span>
+                  } @else {
+                    <span class="cp-badge cp-badge-progress">
+                      <span class="cp-badge-dot" aria-hidden="true"></span>
+                      Com acesso
+                    </span>
+                  }
                 } @else {
                   <span class="cp-badge cp-badge-neutral">
                     <span class="cp-badge-dot" aria-hidden="true"></span>
@@ -94,8 +98,15 @@
                 <span class="row-actions">
                   @if (!employee.hasSystemAccess && employee.active) {
                     <button type="button" class="icon-action" (click)="grantAccess(employee)"
+                            title="Conceder acesso ao sistema"
                             [attr.aria-label]="'Dar acesso ao sistema para ' + employee.name">
                       <mat-icon aria-hidden="true">key</mat-icon>
+                    </button>
+                  } @else if (employee.hasSystemAccess && employee.pendingFirstLogin && employee.active) {
+                    <button type="button" class="icon-action" (click)="resendAccess(employee)"
+                            title="Gerar nova senha temporária e reenviar e-mail"
+                            [attr.aria-label]="'Reenviar convite de acesso para ' + employee.name">
+                      <mat-icon aria-hidden="true">forward_to_inbox</mat-icon>
                     </button>
                   }
                   <button type="button" class="icon-action" (click)="edit(employee)"

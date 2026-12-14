@@ -15,6 +15,7 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
 import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
 import { SearchInputComponent } from '../../shared/components/search-input/search-input.component';
 import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
+import { AccessCredentialsDialog } from './access-credentials.dialog';
 import { GrantAccessDialog } from './grant-access.dialog';
 
 /** Equipe da oficina. */
@@ -108,13 +109,29 @@ export class EmployeeListPage {
           return;
         }
         this.api.grantAccess(employee.id, { email }).subscribe({
-          next: () => {
-            this.snackbar.success('Convite enviado. O funcionário define a senha pelo link.');
+          next: (granted) => {
             this.load();
+            this.dialog.open(AccessCredentialsDialog, {
+              width: '500px',
+              data: { employee: granted },
+            });
           },
           error: (error: unknown) => this.snackbar.error(apiErrorMessage(error)),
         });
       });
+  }
+
+  protected resendAccess(employee: EmployeeResponse): void {
+    this.api.resendAccess(employee.id).subscribe({
+      next: (granted) => {
+        this.load();
+        this.dialog.open(AccessCredentialsDialog, {
+          width: '500px',
+          data: { employee: granted, resent: true },
+        });
+      },
+      error: (error: unknown) => this.snackbar.error(apiErrorMessage(error)),
+    });
   }
 
   protected toggleStatus(employee: EmployeeResponse): void {

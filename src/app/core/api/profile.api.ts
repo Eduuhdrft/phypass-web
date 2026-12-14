@@ -28,4 +28,8 @@ export class ProfileApi {
   changePassword(body: ChangePasswordRequest): Observable<void> {
     return this.http.patch<void>(`${this.url}/password`, body);
   }
+
+  completeFirstPassword(newPassword: string): Observable<UserResponse> {
+    return this.http.patch<UserResponse>(`${this.url}/first-password`, { newPassword });
+  }
 }

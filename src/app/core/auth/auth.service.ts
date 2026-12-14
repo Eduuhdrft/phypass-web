@@ -57,6 +57,8 @@ export class AuthService {
 
   readonly isAuthenticated = computed(() => this.session() !== null);
 
+  readonly mustChangePassword = computed(() => !!this.session()?.user.mustChangePassword);
+
   readonly role = computed<Role | null>(() => this.session()?.user.role ?? null);
 
   readonly workshopName = computed(() => this.session()?.user.workshopName ?? null);
@@ -115,6 +117,14 @@ export class AuthService {
    */
   selectWorkshop(workshopId: string): Observable<LoginResponse> {
     return this.authApi.selectWorkshop(workshopId).pipe(tap((response) => this.store(response)));
+  }
+
+  /** Atualiza o usuário armazenado localmente (ex.: após definir a senha definitiva no 1º acesso). */
+  setUser(user: UserResponse): void {
+    const current = this.session();
+    if (current) {
+      this.persist({ ...current, user });
+    }
   }
 
   /** Recarrega os dados do usuário, por exemplo depois de editar o perfil. */

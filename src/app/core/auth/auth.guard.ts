@@ -3,17 +3,39 @@ import { CanActivateFn, Router } from '@angular/router';
 
 import { AuthService } from './auth.service';
 
-/** Bloqueia rotas internas para quem não está autenticado. */
+/** Bloqueia rotas internas para quem não está autenticado ou precisa cadastrar senha definitiva. */
 export const authGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  if (auth.isAuthenticated()) {
-    return true;
+  if (!auth.isAuthenticated()) {
+    return router.createUrlTree(['/entrar'], { queryParams: { redirect: state.url } });
   }
 
-  // Guarda o destino para voltar até ele depois do login.
-  return router.createUrlTree(['/entrar'], { queryParams: { redirect: state.url } });
+  if (auth.mustChangePassword() && !state.url.startsWith('/primeiro-acesso')) {
+    return router.createUrlTree(['/primeiro-acesso']);
+  }
+
+  return true;
+};
+
+/** Rota exclusiva para quem acabou de entrar com senha temporária e precisa escolher a definitiva. */
+export const firstPasswordGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  if (!auth.isAuthenticated()) {
+    return router.createUrlTree(['/entrar'], { queryParams: { redirect: state.url } });
+  }
+
+  if (!auth.mustChangePassword()) {
+    if (auth.hasWorkshop()) {
+      return router.createUrlTree(['/painel']);
+    }
+    return router.createUrlTree([auth.workshops().length > 0 ? '/escolher-oficina' : '/nova-oficina']);
+  }
+
+  return true;
 };
 
 /** Mantém quem já entrou fora das telas de login e cadastro. */
@@ -21,23 +43,23 @@ export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  return auth.isAuthenticated() ? router.createUrlTree(['/painel']) : true;
+  if (!auth.isAuthenticated()) {
+    return true;
+  }
+
+  return router.createUrlTree([auth.mustChangePassword() ? '/primeiro-acesso' : '/painel']);
 };
 
 /**
- * Exige que a sessão esteja dentro de uma oficina.
- *
- * "Autenticado" e "dentro de uma oficina" passaram a ser coisas diferentes
- * quando o vínculo virou uma entidade própria. Sem esta trava, quem entra sem
- * vínculo cairia no painel e veria uma tela cheia de erros — o backend responde
- * 403 em tudo que é operacional — em vez do caminho que resolve a situação dele.
- *
- * Como sempre, isto é conveniência de navegação, não segurança: quem barra de
- * verdade é o backend, que confere o vínculo a cada requisição.
+ * Exige que a sessão esteja dentro de uma oficina e com senha definitiva cadastrada.
  */
 export const workshopGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
+
+  if (auth.mustChangePassword()) {
+    return router.createUrlTree(['/primeiro-acesso']);
+  }
 
   if (auth.hasWorkshop()) {
     return true;

@@ -18,6 +18,7 @@ export interface UserResponse {
   role: Role | null;
   roleLabel: string | null;
   active: boolean;
+  mustChangePassword: boolean;
   workshopId: string | null;
   workshopName: string | null;
 }

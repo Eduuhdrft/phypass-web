@@ -24,8 +24,8 @@ export interface GrantAccessDialogData {
 
     <mat-dialog-content>
       <p class="intro">
-        <strong>{{ data.employeeName }}</strong> vai receber um e-mail com um link para definir a
-        própria senha. Você não precisa escolher senha nenhuma.
+        <strong>{{ data.employeeName }}</strong> ficará vinculado a esta oficina e receberá um e-mail
+        bonito com o endereço de login e uma <strong>senha temporária</strong> gerada pelo sistema.
       </p>
 
       <form [formGroup]="form" (ngSubmit)="confirm()" novalidate>
@@ -40,8 +40,8 @@ export interface GrantAccessDialogData {
       </form>
 
       <p class="note">
-        <mat-icon aria-hidden="true">info</mat-icon>
-        O link vale por tempo limitado e pode ser usado uma única vez.
+        <mat-icon aria-hidden="true">verified_user</mat-icon>
+        No primeiro login com a senha temporária, o sistema exige automaticamente o cadastro da senha definitiva do colaborador.
       </p>
     </mat-dialog-content>
 

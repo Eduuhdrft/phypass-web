@@ -49,6 +49,11 @@ export class EmployeeApi {
     return this.http.post<EmployeeResponse>(`${this.url}/${id}/access`, body);
   }
 
+  /** Gera nova senha temporaria e reenvia o e-mail para colaborador pendente no 1o login. */
+  resendAccess(id: string): Observable<EmployeeResponse> {
+    return this.http.post<EmployeeResponse>(`${this.url}/${id}/access/resend`, {});
+  }
+
   changeStatus(id: string, active: boolean): Observable<EmployeeResponse> {
     return this.http.patch<EmployeeResponse>(`${this.url}/${id}/status`, { active });
   }

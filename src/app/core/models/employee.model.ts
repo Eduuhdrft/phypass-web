@@ -10,8 +10,11 @@ export interface EmployeeResponse {
   email: string | null;
   userId: string | null;
   hasSystemAccess: boolean;
+  pendingFirstLogin: boolean;
   active: boolean;
   createdAt: string;
+  temporaryPassword?: string | null;
+  mailDeliveryEnabled?: boolean | null;
 }
 
 export interface EmployeeRequest {

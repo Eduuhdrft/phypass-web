@@ -53,13 +53,20 @@
         </div>
 
         <div class="cp-field">
-          <label class="cp-label" for="email">E-mail</label>
+          <label class="cp-label" for="email">
+            E-mail
+            @if (form.controls.grantAccessNow.value) {
+              <span>*</span>
+            }
+          </label>
           <input id="email" type="email" class="cp-input" formControlName="email"
                  [class.error]="form.controls.email.touched && form.controls.email.invalid" />
           @if (form.controls.email.touched && form.controls.email.invalid) {
-            <span class="cp-error-msg">E-mail inválido.</span>
+            <span class="cp-error-msg">
+              {{ form.controls.grantAccessNow.value ? 'Informe um e-mail válido para enviar o acesso.' : 'E-mail inválido.' }}
+            </span>
           } @else {
-            <span class="field-hint">Usado como sugestão na hora de conceder acesso.</span>
+            <span class="field-hint">Usado para envio da senha temporária e login no PhyPass.</span>
           }
         </div>
       </div>
@@ -71,13 +78,31 @@
         <p class="form-section-hint">
           Este funcionário já tem conta e entra no sistema com o próprio e-mail. Trocar o cargo
           aqui muda também o que ele enxerga ao entrar.
+          @if (loadedEmployee()?.pendingFirstLogin) {
+            <strong>Ainda aguardando o 1º acesso com a senha temporária.</strong>
+          }
         </p>
-      } @else {
+      } @else if (isEdit()) {
         <p class="form-section-hint">
-          Cadastrar não cria conta de acesso. Quando precisar, use o botão de chave na lista da
-          equipe: o funcionário recebe um convite e define a própria senha. Nenhuma senha é
-          digitada por você.
+          Este funcionário ainda não possui login. Você pode liberar o acesso agora mesmo: o sistema gera
+          uma senha temporária, envia por e-mail e pede a senha definitiva no primeiro login.
         </p>
+        @if (loadedEmployee()?.active) {
+          <button type="button" class="cp-btn cp-btn-secondary" (click)="grantAccessOnEdit()" style="margin-bottom: 12px;">
+            <mat-icon aria-hidden="true">key</mat-icon>
+            Conceder acesso ao sistema agora
+          </button>
+        }
+      } @else {
+        <label style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:10px;border:1px solid var(--cp-border);background:var(--cp-surface-2, var(--cp-bg));cursor:pointer;margin-bottom:8px;">
+          <input type="checkbox" formControlName="grantAccessNow" style="margin-top:3px;width:16px;height:16px;accent-color:var(--cp-primary);" />
+          <span style="display:flex;flex-direction:column;gap:2px;">
+            <strong style="font-size:14px;color:var(--cp-text);">Já conceder acesso ao sistema ao salvar</strong>
+            <span style="font-size:12px;color:var(--cp-text-muted);line-height:1.45;">
+              Gera uma senha temporária automática, envia um convite por e-mail vinculado à oficina e exige que o colaborador crie sua senha definitiva ao entrar.
+            </span>
+          </span>
+        </label>
       }
 
       <div class="cp-form-actions">

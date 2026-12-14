@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, guestGuard, workshopGuard } from './core/auth/auth.guard';
+import { authGuard, firstPasswordGuard, guestGuard, workshopGuard } from './core/auth/auth.guard';
 import { roleGuard } from './core/auth/role.guard';
 
 /**
@@ -65,6 +65,24 @@ export const routes: Routes = [
     title: 'Imprimir financeiro · PhyPass',
     loadComponent: () =>
       import('./features/finance/finance-print.page').then((m) => m.FinancePrintPage),
+  },
+  {
+    /*
+     * Primeiro acesso com senha temporária: exige autenticação, sem shell,
+     * bloqueado para quem já cadastrou a senha definitiva.
+     */
+    path: 'primeiro-acesso',
+    canActivate: [firstPasswordGuard],
+    loadComponent: () =>
+      import('./features/auth/layout/auth-layout.component').then((m) => m.AuthLayoutComponent),
+    children: [
+      {
+        path: '',
+        title: 'Criar senha definitiva · PhyPass',
+        loadComponent: () =>
+          import('./features/auth/first-password/first-password.page').then((m) => m.FirstPasswordPage),
+      },
+    ],
   },
   {
     /*
