@@ -233,3 +233,17 @@
     display: none;
   }
 }
+
+@media (max-width: 480px) {
+  .topbar {
+    padding: 0 12px;
+    gap: 6px;
+  }
+  /* Em oficina única o nome completo já aparece no topo do menu lateral. */
+  .oficina-chip {
+    display: none;
+  }
+  .oficina-nome {
+    max-width: 96px;
+  }
+}

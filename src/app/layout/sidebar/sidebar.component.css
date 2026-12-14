@@ -177,10 +177,36 @@
   background: var(--cp-primary);
 }
 
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.drawer-close {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: var(--cp-radius-sm);
+  border: 1px solid var(--cp-border);
+  background: transparent;
+  color: var(--cp-text-secondary);
+  cursor: pointer;
+}
+.drawer-close:hover {
+  background: var(--cp-bg-hover);
+  color: var(--cp-text);
+}
+
 /* Abaixo de 1024px vira gaveta completa com todos os rótulos visíveis para toque. */
 @media (max-width: 1023px) {
   .sidebar {
-    width: 248px;
+    width: min(272px, 84vw);
     align-items: stretch;
     padding: 16px 12px;
     overflow-y: auto;
@@ -191,15 +217,24 @@
   .sidebar.open {
     transform: translateX(0);
   }
+  .brand-row {
+    padding: 2px 4px 8px;
+  }
+  .drawer-close {
+    display: inline-flex;
+  }
   .brand {
     width: auto;
     height: auto;
+    flex: 1;
+    min-width: 0;
     justify-content: flex-start;
     gap: 10px;
-    padding: 4px 8px 10px;
+    padding: 2px 4px;
   }
   .brand-text {
     display: flex;
+    min-width: 0;
   }
   .nav {
     align-items: stretch;
@@ -227,7 +262,10 @@
     font-weight: 600;
   }
   .nav-item.active::before {
-    inset-inline-start: -13px;
+    inset-inline-start: 0;
+    top: 8px;
+    bottom: 8px;
+    border-radius: 3px;
   }
 }
 

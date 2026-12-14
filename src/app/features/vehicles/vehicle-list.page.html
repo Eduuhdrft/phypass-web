@@ -6,7 +6,7 @@
 </cp-page-header>
 
 <div class="filters">
-  <cp-search-input placeholder="Buscar por placa, marca, modelo ou cliente" (search)="onSearch($event)" />
+  <cp-search-input placeholder="Buscar placa, marca ou modelo" (search)="onSearch($event)" />
 
   <select class="cp-select filter-select" (change)="onStatusFilter($event)" aria-label="Filtrar por situação">
     <option value="true" selected>Somente ativos</option>

@@ -186,6 +186,20 @@ export interface KanbanMoveEvent {
       transition: border-color var(--cp-transition), opacity var(--cp-transition);
     }
 
+    @media (max-width: 600px) {
+      .board {
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 2px;
+        gap: 10px;
+      }
+      .column {
+        flex: 0 0 calc(100vw - 56px);
+        max-width: 316px;
+        min-height: 360px;
+        scroll-snap-align: start;
+      }
+    }
+
     .column.valid-target {
       border-color: var(--cp-primary);
       border-style: dashed;

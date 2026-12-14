@@ -1,13 +1,26 @@
 <aside class="sidebar" [class.open]="open()" aria-label="Navegação principal">
-  <a class="brand" routerLink="/painel" (click)="close.emit()" aria-label="PhyPass — Painel">
-    <cp-moto-icon name="brand" [size]="30" class="brand-icon" />
-    <div class="brand-text">
-      <span class="brand-name">PhyPass</span>
-      @if (workshopName()) {
-        <span class="brand-workshop" [title]="workshopName()!">{{ workshopName() }}</span>
-      }
-    </div>
-  </a>
+  <div class="brand-row">
+    <a class="brand" routerLink="/painel" (click)="close.emit()" aria-label="PhyPass — Painel">
+      <cp-moto-icon name="brand" [size]="30" class="brand-icon" />
+      <div class="brand-text">
+        <span class="brand-name">PhyPass</span>
+        @if (workshopName()) {
+          <span class="brand-workshop" [title]="workshopName()!">{{ workshopName() }}</span>
+        }
+      </div>
+    </a>
+    <button
+      type="button"
+      class="drawer-close"
+      (click)="close.emit()"
+      aria-label="Fechar menu de navegação"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
+  </div>
 
   <nav class="nav" role="toolbar" aria-orientation="vertical" aria-label="Menu da oficina">
     @for (item of items(); track item.route) {

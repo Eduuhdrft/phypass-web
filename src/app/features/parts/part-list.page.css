@@ -163,6 +163,33 @@
   display: block;
 }
 
+.parts-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .parts-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .parts-actions .cp-btn {
+    width: 100%;
+    justify-content: center;
+    white-space: nowrap;
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .parts-actions .cp-btn-primary {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+}
+
 .part-thumb mat-icon {
   font-size: 20px;
   width: 20px;

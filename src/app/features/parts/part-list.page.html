@@ -1,5 +1,5 @@
 <cp-page-header title="Peças" subtitle="Estoque, preços e reposição.">
-  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+  <div class="parts-actions">
     <button type="button" class="cp-btn cp-btn-ghost" (click)="openRestockList()">
       <mat-icon aria-hidden="true">shopping_cart</mat-icon>
       Lista de compras
@@ -32,7 +32,7 @@
   <input
     type="text"
     class="cp-input scan-input"
-    placeholder="Bipe aqui com leitor USB (+ Enter) para dar entrada ou cadastrar..."
+    placeholder="Bipe leitor USB (+ Enter)..."
     (keydown.enter)="onUsbScan($event)"
     aria-label="Leitor de código de barras USB"
   />
