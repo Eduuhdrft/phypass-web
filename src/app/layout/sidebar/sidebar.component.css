@@ -42,9 +42,9 @@
   outline-offset: 2px;
 }
 .brand-icon {
-  color: var(--cp-primary);
-  width: 30px;
-  height: 30px;
+  color: var(--cp-text);
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
 }
 .brand-text {

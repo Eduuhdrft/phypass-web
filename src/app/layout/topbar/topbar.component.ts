@@ -8,6 +8,7 @@ import { apiErrorMessage } from '../../core/http/api-error.util';
 import { WorkshopOption } from '../../core/models/auth.model';
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { MotoIconComponent } from '../../shared/components/moto-icon/moto-icon.component';
 
 /**
  * Barra superior: abrir menu no mobile, trocar de oficina, alternar tema e
@@ -29,7 +30,7 @@ import { ThemeService } from '../../core/services/theme.service';
 @Component({
   selector: 'cp-topbar',
   standalone: true,
-  imports: [MatIconModule, MatMenuModule, RouterLink],
+  imports: [MatIconModule, MatMenuModule, RouterLink, MotoIconComponent],
   templateUrl: './topbar.component.html',
   styleUrl: './topbar.component.css',
 })
