@@ -5,6 +5,10 @@
     <mat-icon aria-hidden="true">insights</mat-icon>
     Ver o financeiro
   </a>
+  <a routerLink="/despesas/custos-fixos" class="cp-btn cp-btn-ghost">
+    <mat-icon aria-hidden="true">event_repeat</mat-icon>
+    Custos fixos
+  </a>
   <a routerLink="/despesas/categorias" class="cp-btn cp-btn-ghost">Categorias</a>
   <a routerLink="/despesas/nova" class="cp-btn cp-btn-primary">
     <mat-icon aria-hidden="true">add</mat-icon>
@@ -84,7 +88,12 @@
             <tr>
               <td data-label="Despesa">
                 <span class="primary-cell">
-                  <span class="primary-text">{{ despesa.description }}</span>
+                  <span class="primary-text">
+                    {{ despesa.description }}
+                    @if (despesa.fixedExpenseId) {
+                      <span class="cp-badge cp-badge-neutral" style="margin-left: 6px; font-size: 11px;">Fixo mensal</span>
+                    }
+                  </span>
                   @if (despesa.notes) {
                     <span class="secondary-text">{{ despesa.notes }}</span>
                   }

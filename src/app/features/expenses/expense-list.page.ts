@@ -181,6 +181,9 @@ export class ExpenseListPage {
    * esta despesa?" é fácil demais quando se clicou na linha errada.
    */
   protected remove(expense: ExpenseResponse): void {
+    const fixedHint = expense.fixedExpenseId
+      ? ' Este lançamento vem de um custo fixo mensal — excluir abona apenas este mês e mantém os próximos ativos.'
+      : ' Esta exclusão é definitiva.';
     this.dialog
       .open(ConfirmDialogComponent, {
         width: '460px',
@@ -188,7 +191,7 @@ export class ExpenseListPage {
           title: 'Excluir despesa',
           message: `"${expense.description}" de ${formatMoney(expense.amount)} sai do resultado de ${formatBr(
             expense.expenseDate,
-          )}. Esta exclusão é definitiva.`,
+          )}.${fixedHint}`,
           confirmText: 'Excluir',
           cancelText: 'Cancelar',
           type: 'danger',

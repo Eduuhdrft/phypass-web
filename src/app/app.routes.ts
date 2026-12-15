@@ -290,8 +290,29 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/expenses/expense-list.page').then((m) => m.ExpenseListPage),
       },
-      // As rotas de categoria vêm antes de `despesas/:id`, senão "categorias"
-      // seria lido como o id de uma despesa.
+      // As rotas de categoria e custos fixos vêm antes de `despesas/:id`,
+      // senão seriam lidas como o id de uma despesa.
+      {
+        path: 'despesas/custos-fixos',
+        title: 'Custos fixos · PhyPass',
+        canActivate: [roleGuard('OWNER', 'MANAGER')],
+        loadComponent: () =>
+          import('./features/expenses/fixed-expense-list.page').then((m) => m.FixedExpenseListPage),
+      },
+      {
+        path: 'despesas/custos-fixos/novo',
+        title: 'Novo custo fixo · PhyPass',
+        canActivate: [roleGuard('OWNER', 'MANAGER')],
+        loadComponent: () =>
+          import('./features/expenses/fixed-expense-form.page').then((m) => m.FixedExpenseFormPage),
+      },
+      {
+        path: 'despesas/custos-fixos/:id',
+        title: 'Editar custo fixo · PhyPass',
+        canActivate: [roleGuard('OWNER', 'MANAGER')],
+        loadComponent: () =>
+          import('./features/expenses/fixed-expense-form.page').then((m) => m.FixedExpenseFormPage),
+      },
       {
         path: 'despesas/categorias',
         title: 'Categorias de despesa · PhyPass',

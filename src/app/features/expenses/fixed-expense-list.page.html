@@ -1,0 +1,196 @@
+<cp-page-header
+  title="Custos fixos mensais"
+  subtitle="Contas que entram todo mês no resultado. Se alguém sair ou você der abono, pause ou abone em 1 clique."
+>
+  <a routerLink="/despesas" class="cp-btn cp-btn-ghost">Voltar para despesas</a>
+  <a routerLink="/despesas/custos-fixos/novo" class="cp-btn cp-btn-primary">
+    <mat-icon aria-hidden="true">add</mat-icon>
+    Novo custo fixo
+  </a>
+</cp-page-header>
+
+@if (overview(); as summary) {
+  <section class="summary-grid" aria-label="Resumo do mês atual">
+    <article class="cp-card summary-card">
+      <span class="summary-label">Base mensal ativa</span>
+      <strong class="summary-value">{{ summary.activeMonthlyTotal | currency: 'BRL' }}</strong>
+      <span class="summary-hint">Soma dos custos fixos ativos</span>
+    </article>
+
+    <article class="cp-card summary-card highlight">
+      <span class="summary-label">Lançado em {{ summary.monthLabel }}</span>
+      <strong class="summary-value">{{ summary.launchedMonthlyTotal | currency: 'BRL' }}</strong>
+      <span class="summary-hint">
+        {{ summary.launchedCount }} {{ summary.launchedCount === 1 ? 'lançado' : 'lançados' }} neste mês
+      </span>
+    </article>
+
+    <article class="cp-card summary-card">
+      <span class="summary-label">Abonados ou pausados</span>
+      <strong class="summary-value">{{ summary.waivedCount + summary.pausedCount }}</strong>
+      <span class="summary-hint">
+        {{ summary.waivedCount }} abonado(s) no mês · {{ summary.pausedCount }} pausado(s)
+      </span>
+    </article>
+  </section>
+}
+
+<div class="filters">
+  <cp-search-input placeholder="Buscar custo fixo ou categoria" (search)="onSearch($event)" />
+
+  <select
+    class="cp-select filter-select"
+    [value]="statusFilter()"
+    (change)="onFilterChange($event)"
+    aria-label="Filtrar por situação no mês"
+  >
+    <option value="ALL">Todos</option>
+    <option value="LAUNCHED">Lançados no mês</option>
+    <option value="WAIVED">Abonados no mês</option>
+    <option value="PAUSED">Pausados (inativos)</option>
+  </select>
+</div>
+
+<div class="list-card">
+  @if (loading()) {
+    <div class="loading-rows">
+      @for (row of [1, 2, 3, 4]; track row) {
+        <cp-skeleton height="48px" />
+      }
+    </div>
+  } @else if (filteredItems().length === 0) {
+    <cp-empty-state
+      icon="event_repeat"
+      title="Nenhum custo fixo encontrado"
+      description="Cadastre aluguel, energia, internet, sistema ou salários para que entrem automaticamente todo mês."
+    />
+  } @else {
+    <div class="cp-table-wrap">
+      <table class="cp-table">
+        <thead>
+          <tr>
+            <th scope="col">Custo fixo</th>
+            <th scope="col">Categoria</th>
+            <th scope="col">Vencimento</th>
+            <th scope="col" class="cp-cell-numeric">Valor mensal</th>
+            <th scope="col">Situação no mês</th>
+            <th scope="col"><span class="cp-visually-hidden">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of filteredItems(); track item.id) {
+            <tr [class.inactive-row]="!item.active">
+              <td data-label="Custo fixo">
+                <span class="primary-cell">
+                  <span class="primary-text">{{ item.description }}</span>
+                  @if (item.notes) {
+                    <span class="secondary-text">{{ item.notes }}</span>
+                  }
+                </span>
+              </td>
+              <td data-label="Categoria">
+                <span class="cp-badge cp-badge-neutral">{{ item.categoryName }}</span>
+              </td>
+              <td data-label="Vencimento" class="due-cell">Todo dia {{ item.dueDay }}</td>
+              <td data-label="Valor mensal" class="cp-cell-numeric valor">
+                {{ item.amount | currency: 'BRL' }}
+                @if (item.monthAmount !== null && item.monthAmount !== item.amount) {
+                  <span class="month-override">Mês: {{ item.monthAmount | currency: 'BRL' }}</span>
+                }
+              </td>
+              <td data-label="Situação no mês">
+                <span class="status-col">
+                  @if (item.monthStatus === 'LAUNCHED') {
+                    <span class="cp-badge cp-badge-done">
+                      <span class="cp-badge-dot" aria-hidden="true"></span>
+                      Lançado em {{ item.monthExpenseDate | date: 'dd/MM' }}
+                    </span>
+                  } @else if (item.monthStatus === 'WAIVED') {
+                    <span class="cp-badge cp-badge-waiting">
+                      <span class="cp-badge-dot" aria-hidden="true"></span>
+                      Abonado neste mês
+                    </span>
+                    @if (item.waiverReason) {
+                      <span class="secondary-text">{{ item.waiverReason }}</span>
+                    }
+                  } @else {
+                    <span class="cp-badge cp-badge-neutral">
+                      <span class="cp-badge-dot" aria-hidden="true"></span>
+                      Pausado
+                    </span>
+                  }
+                </span>
+              </td>
+              <td class="cp-cell-actions">
+                <span class="row-actions">
+                  @if (item.active && item.monthStatus === 'LAUNCHED') {
+                    <button
+                      type="button"
+                      class="icon-action action-warn"
+                      (click)="waive(item)"
+                      title="Abonar apenas este mês"
+                      [attr.aria-label]="'Abonar este mês para ' + item.description"
+                    >
+                      <mat-icon aria-hidden="true">event_busy</mat-icon>
+                    </button>
+                  } @else if (item.active && item.monthStatus === 'WAIVED') {
+                    <button
+                      type="button"
+                      class="icon-action action-ok"
+                      (click)="restore(item)"
+                      title="Relançar neste mês"
+                      [attr.aria-label]="'Relançar este mês para ' + item.description"
+                    >
+                      <mat-icon aria-hidden="true">event_available</mat-icon>
+                    </button>
+                  }
+
+                  @if (item.active) {
+                    <button
+                      type="button"
+                      class="icon-action"
+                      (click)="pause(item)"
+                      title="Tirar / pausar para próximos meses"
+                      [attr.aria-label]="'Pausar ' + item.description"
+                    >
+                      <mat-icon aria-hidden="true">pause_circle</mat-icon>
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="icon-action action-ok"
+                      (click)="reactivate(item)"
+                      title="Reativar custo fixo"
+                      [attr.aria-label]="'Reativar ' + item.description"
+                    >
+                      <mat-icon aria-hidden="true">play_circle</mat-icon>
+                    </button>
+                  }
+
+                  <button
+                    type="button"
+                    class="icon-action"
+                    (click)="edit(item)"
+                    title="Editar"
+                    [attr.aria-label]="'Editar ' + item.description"
+                  >
+                    <mat-icon aria-hidden="true">edit</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="icon-action action-danger"
+                    (click)="remove(item)"
+                    title="Remover custo fixo"
+                    [attr.aria-label]="'Remover ' + item.description"
+                  >
+                    <mat-icon aria-hidden="true">delete_outline</mat-icon>
+                  </button>
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
