@@ -247,3 +247,40 @@
     max-width: 96px;
   }
 }
+
+.menu-sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--cp-border);
+}
+
+.perfil-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-inline-end: 10px;
+  border-radius: 50%;
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-border);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cp-text);
+  flex-shrink: 0;
+}
+
+.perfil-avatar.atual {
+  background: var(--cp-primary);
+  border-color: var(--cp-primary);
+  color: #fff;
+}
+
+.perfil-acao {
+  margin-inline-start: auto;
+  padding-inline-start: 10px;
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
+  color: var(--cp-text-muted);
+}

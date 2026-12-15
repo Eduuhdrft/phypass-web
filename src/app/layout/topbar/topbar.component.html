@@ -77,7 +77,13 @@
   </button>
 
   @if (user(); as currentUser) {
-    <button type="button" class="account" [matMenuTriggerFor]="accountMenu" aria-label="Abrir menu da conta">
+    <button
+      type="button"
+      class="account"
+      [matMenuTriggerFor]="accountMenu"
+      (menuOpened)="loadProfiles()"
+      aria-label="Abrir menu da conta"
+    >
       <span class="avatar" aria-hidden="true">{{ initials() }}</span>
       <span class="account-text">
         <span class="account-name">{{ currentUser.fullName }}</span>
@@ -91,6 +97,34 @@
         <mat-icon aria-hidden="true">person</mat-icon>
         <span>Meu perfil</span>
       </a>
+
+      @if (profiles().length) {
+        <div class="menu-sep" role="separator"></div>
+        <div class="menu-titulo" role="presentation">Perfis da oficina · Trocar</div>
+        @for (perfil of profiles(); track perfil.userId) {
+          <button
+            mat-menu-item
+            type="button"
+            [disabled]="perfil.current"
+            (click)="switchProfile(perfil)"
+          >
+            <span class="perfil-avatar" [class.atual]="perfil.current" aria-hidden="true">
+              {{ profileInitials(perfil.fullName) }}
+            </span>
+            <span class="menu-oficina">
+              <span class="menu-oficina-nome">{{ perfil.fullName }}</span>
+              <span class="menu-oficina-papel">
+                {{ perfil.roleLabel }}{{ perfil.current ? ' · Em uso' : ' · Entrar com senha' }}
+              </span>
+            </span>
+            <mat-icon class="perfil-acao" aria-hidden="true">
+              {{ perfil.current ? 'check' : 'swap_horiz' }}
+            </mat-icon>
+          </button>
+        }
+      }
+
+      <div class="menu-sep" role="separator"></div>
       <button mat-menu-item type="button" (click)="logout()">
         <mat-icon aria-hidden="true">logout</mat-icon>
         <span>Sair</span>

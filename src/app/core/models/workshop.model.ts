@@ -1,4 +1,5 @@
 import { Address } from './common.model';
+import { Role } from './enums.model';
 
 export interface WorkshopResponse {
   id: string;
@@ -32,4 +33,14 @@ export interface UpdateWorkshopRequest {
   /** Null desliga o encerramento automático. Entre 1 e 720 horas. */
   autoCloseOpenOrdersHours?: number | null;
   address?: Address | null;
+}
+
+export interface WorkshopProfileOption {
+  userId: string;
+  fullName: string;
+  email: string;
+  role: Role;
+  roleLabel: string;
+  current: boolean;
+  pendingFirstLogin: boolean;
 }

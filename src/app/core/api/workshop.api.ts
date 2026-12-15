@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { CreateWorkshopRequest } from '../models/auth.model';
-import { UpdateWorkshopRequest, WorkshopResponse } from '../models/workshop.model';
+import { UpdateWorkshopRequest, WorkshopProfileOption, WorkshopResponse } from '../models/workshop.model';
 
 /** Cadastro da própria oficina. */
 @Injectable({ providedIn: 'root' })
@@ -14,6 +14,10 @@ export class WorkshopApi {
 
   get(): Observable<WorkshopResponse> {
     return this.http.get<WorkshopResponse>(this.url);
+  }
+
+  listProfiles(): Observable<WorkshopProfileOption[]> {
+    return this.http.get<WorkshopProfileOption[]>(`${this.url}/profiles`);
   }
 
   /**
