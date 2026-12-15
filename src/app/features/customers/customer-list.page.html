@@ -13,6 +13,18 @@
     <option value="false">Somente inativos</option>
     <option value="">Todos</option>
   </select>
+
+  <select
+    class="cp-select filter-select"
+    [value]="query().sort ?? 'createdAt,desc'"
+    (change)="onSortChange($event)"
+    aria-label="Ordenar clientes"
+  >
+    <option value="createdAt,desc" selected>Mais recentes</option>
+    <option value="createdAt,asc">Mais antigos</option>
+    <option value="name,asc">Nome (A–Z)</option>
+    <option value="name,desc">Nome (Z–A)</option>
+  </select>
 </div>
 
 <div class="list-card">

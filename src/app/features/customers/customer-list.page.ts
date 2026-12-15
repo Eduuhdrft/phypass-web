@@ -42,7 +42,7 @@ export class CustomerListPage {
   protected readonly page = signal<PageResponse<CustomerResponse>>(emptyPage());
   protected readonly loading = signal(true);
   /** Guarda os filtros atuais para paginar sem perder a busca. */
-  protected readonly query = signal<PageQuery>({ page: 0, size: 20, sort: 'name,asc', q: '', active: true });
+  protected readonly query = signal<PageQuery>({ page: 0, size: 20, sort: 'createdAt,desc', q: '', active: true });
 
   constructor() {
     this.load();
@@ -70,6 +70,12 @@ export class CustomerListPage {
     const value = (event.target as HTMLSelectElement).value;
     const active = value === '' ? null : value === 'true';
     this.query.update((current) => ({ ...current, active, page: 0 }));
+    this.load();
+  }
+
+  protected onSortChange(event: Event): void {
+    const sort = (event.target as HTMLSelectElement).value || 'createdAt,desc';
+    this.query.update((current) => ({ ...current, sort, page: 0 }));
     this.load();
   }
 
