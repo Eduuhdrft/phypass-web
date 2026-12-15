@@ -46,15 +46,8 @@ export class LoginPage {
           void this.router.navigate(['/primeiro-acesso']);
           return;
         }
-        // Entrar não é o mesmo que entrar numa oficina. Com mais de um vínculo
-        // falta escolher; sem nenhum, o caminho é criar a própria oficina —
-        // tipicamente quem foi desligado e ainda não abriu a dele.
-        if (this.auth.needsWorkshopChoice()) {
+        if (this.auth.needsWorkshopChoice() || this.auth.hasNoWorkshop()) {
           void this.router.navigate(['/escolher-oficina']);
-          return;
-        }
-        if (this.auth.hasNoWorkshop()) {
-          void this.router.navigate(['/nova-oficina']);
           return;
         }
 

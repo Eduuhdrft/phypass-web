@@ -62,12 +62,8 @@ export class FirstPasswordPage {
         this.auth.setUser(updatedUser);
         this.snackbar.success('Senha definitiva cadastrada! Bem-vindo ao PhyPass.');
 
-        if (this.auth.needsWorkshopChoice()) {
+        if (this.auth.needsWorkshopChoice() || this.auth.hasNoWorkshop()) {
           void this.router.navigate(['/escolher-oficina']);
-          return;
-        }
-        if (this.auth.hasNoWorkshop()) {
-          void this.router.navigate(['/nova-oficina']);
           return;
         }
         void this.router.navigate(['/painel']);

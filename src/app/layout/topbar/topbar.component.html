@@ -50,13 +50,6 @@
           </span>
         </button>
       }
-
-      <!-- Repetido do menu da conta de propósito: quem está pensando em
-           "oficinas" abre este menu, não o do avatar. -->
-      <a mat-menu-item routerLink="/nova-oficina">
-        <mat-icon aria-hidden="true">add_business</mat-icon>
-        <span>Cadastrar nova oficina</span>
-      </a>
     </mat-menu>
   } @else if (workshopName()) {
     <span class="oficina-chip" [title]="workshopName()!">{{ workshopName() }}</span>
@@ -97,16 +90,6 @@
       <a mat-menu-item routerLink="/perfil">
         <mat-icon aria-hidden="true">person</mat-icon>
         <span>Meu perfil</span>
-      </a>
-      <!--
-        Fica no menu da conta, e não no da oficina, porque é sobre a PESSOA:
-        de quantas oficinas ela participa. E vale para qualquer papel — o
-        mecânico tem o mesmo direito de abrir a oficina dele que o dono tem de
-        abrir uma segunda unidade.
-      -->
-      <a mat-menu-item routerLink="/nova-oficina">
-        <mat-icon aria-hidden="true">add_business</mat-icon>
-        <span>Cadastrar nova oficina</span>
       </a>
       <button mat-menu-item type="button" (click)="logout()">
         <mat-icon aria-hidden="true">logout</mat-icon>

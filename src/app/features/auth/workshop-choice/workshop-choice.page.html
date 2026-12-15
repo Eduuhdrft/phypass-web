@@ -18,39 +18,41 @@
       </div>
     }
 
-    <ul class="lista">
-      @for (opcao of workshops(); track opcao.workshopId) {
-        <li>
-          <button
-            type="button"
-            class="opcao"
-            [disabled]="!!entrando()"
-            [class.carregando]="entrando() === opcao.workshopId"
-            (click)="entrar(opcao)"
-          >
-            <span class="opcao-icone" aria-hidden="true">
-              <mat-icon>{{ iconeDoPapel(opcao) }}</mat-icon>
-            </span>
-            <span class="opcao-texto">
-              <span class="opcao-nome">{{ opcao.workshopName }}</span>
-              <!-- O papel vem junto porque a mesma pessoa pode ser dona de uma
-                   e mecânica em outra: o nome sozinho não diria em que pé ela
-                   está entrando. -->
-              <span class="opcao-papel">{{ opcao.roleLabel }}</span>
-            </span>
-            <mat-icon class="opcao-seta" aria-hidden="true">
-              {{ entrando() === opcao.workshopId ? 'hourglass_empty' : 'chevron_right' }}
-            </mat-icon>
-          </button>
-        </li>
-      }
-    </ul>
+    @if (!workshops().length) {
+      <p class="subtitulo" style="margin: 12px 0 4px;">
+        Sua conta não está vinculada a nenhuma oficina ativa no momento. Peça ao responsável da oficina ou ao suporte PhyPass para liberar seu acesso.
+      </p>
+    } @else {
+      <ul class="lista">
+        @for (opcao of workshops(); track opcao.workshopId) {
+          <li>
+            <button
+              type="button"
+              class="opcao"
+              [disabled]="!!entrando()"
+              [class.carregando]="entrando() === opcao.workshopId"
+              (click)="entrar(opcao)"
+            >
+              <span class="opcao-icone" aria-hidden="true">
+                <mat-icon>{{ iconeDoPapel(opcao) }}</mat-icon>
+              </span>
+              <span class="opcao-texto">
+                <span class="opcao-nome">{{ opcao.workshopName }}</span>
+                <!-- O papel vem junto porque a mesma pessoa pode ser dona de uma
+                     e mecânica em outra: o nome sozinho não diria em que pé ela
+                     está entrando. -->
+                <span class="opcao-papel">{{ opcao.roleLabel }}</span>
+              </span>
+              <mat-icon class="opcao-seta" aria-hidden="true">
+                {{ entrando() === opcao.workshopId ? 'hourglass_empty' : 'chevron_right' }}
+              </mat-icon>
+            </button>
+          </li>
+        }
+      </ul>
+    }
 
     <footer class="rodape">
-      <a routerLink="/nova-oficina" class="cp-btn cp-btn-ghost">
-        <mat-icon aria-hidden="true">add_business</mat-icon>
-        Criar outra oficina
-      </a>
       <button type="button" class="cp-btn cp-btn-ghost" (click)="sair()">Sair da conta</button>
     </footer>
   </section>

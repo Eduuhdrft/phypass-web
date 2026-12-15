@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { apiErrorMessage } from '../../../core/http/api-error.util';
@@ -32,7 +32,7 @@ import { WorkshopOption } from '../../../core/models/auth.model';
 @Component({
   selector: 'cp-workshop-choice-page',
   standalone: true,
-  imports: [MatIconModule, RouterLink],
+  imports: [MatIconModule],
   templateUrl: './workshop-choice.page.html',
   styleUrl: './workshop-choice.page.css',
 })

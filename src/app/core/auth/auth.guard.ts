@@ -32,7 +32,7 @@ export const firstPasswordGuard: CanActivateFn = (_route, state) => {
     if (auth.hasWorkshop()) {
       return router.createUrlTree(['/painel']);
     }
-    return router.createUrlTree([auth.workshops().length > 0 ? '/escolher-oficina' : '/nova-oficina']);
+    return router.createUrlTree(['/escolher-oficina']);
   }
 
   return true;
@@ -65,5 +65,5 @@ export const workshopGuard: CanActivateFn = () => {
     return true;
   }
 
-  return router.createUrlTree([auth.workshops().length > 0 ? '/escolher-oficina' : '/nova-oficina']);
+  return router.createUrlTree(['/escolher-oficina']);
 };

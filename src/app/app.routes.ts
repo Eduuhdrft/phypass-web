@@ -101,10 +101,8 @@ export const routes: Routes = [
   },
   {
     path: 'nova-oficina',
-    canActivate: [authGuard],
-    title: 'Cadastrar oficina · PhyPass',
-    loadComponent: () =>
-      import('./features/auth/new-workshop/new-workshop.page').then((m) => m.NewWorkshopPage),
+    pathMatch: 'full',
+    redirectTo: 'escolher-oficina',
   },
   {
     path: '',
